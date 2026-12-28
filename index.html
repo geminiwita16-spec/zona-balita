@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<title>Zona Balita — Balita V8</title>
+<title>Zona Balita — Balita V9</title>
 <!-- Balita V1 (28 Desember 2026): aplikasi khusus Zona Balita, dipisah dari Wita's Learning Index-V4.41.
      Isi Zona Balita (Hewan/Benda/Huruf/Angka/Gabung Yuk/Warna, mode kunci + gembok orang tua,
      Atur Kosakata, rekaman bunyi dari Supabase) disalin utuh, tidak diubah.
@@ -20,7 +20,8 @@
      Balita V5: Tes Hilang Yuk! geser tanpa efek membal; setelah dipindah, tap sisa kolom 1 keluar angka hitungan. V5 dikunci.
      Balita V6: toggle Bantuan/Mandiri, Mandiri tanpa angka+suara bantuan hitung, tap mandiri jadi centang hijau. V6 dikunci.
      Balita V7: Materi Hilang Yuk! kotak persamaan keluar setelah sisa kolom 1 di-tap semua. V7 dikunci.
-     Balita V8: area benda dimaksimalkan, tombol 2cm dari bawah, benda diperbesar. -->
+     Balita V8: area benda dimaksimalkan, tombol 2cm dari bawah, benda diperbesar. V8 dikunci.
+     Balita V9: tambah varian benda mangga dan pisang. -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Fredoka','Baloo 2','Comic Sans MS','Segoe UI',sans-serif;background:linear-gradient(180deg,#d9efff 0,#eaf5ff 340px,#f4faff 100%);color:#3d3428;margin:0;min-height:100dvh}
@@ -95,7 +96,7 @@ body.kunci-balita #balita-gembok{display:flex}
 </head><body>
 <div class="wrap">
 <div id="balita-sambutan"><div class="sambutan-kartu">
-<div class="sambutan-versi">Balita V8</div>
+<div class="sambutan-versi">Balita V9</div>
 <div class="sambutan-beruang">🧸</div>
 <h1 class="sambutan-judul">Zona Balita</h1>
 <div class="sambutan-sub">Hewan · Benda · Huruf · Angka · Berhitung Benda · Warna</div>
@@ -344,7 +345,7 @@ function balitaSimpanNama(){var n=el("balita-nama").value.trim();if(!n)return;
 
 /* ===== V4.34 - BERHITUNG BENDA / GABUNG YUK! (Zona Balita) ===== */
 var gb={jenis:"gabung",mode:"materi",level:5,bantuan:1,bintang:0,a:0,b:0,benda:"🍎",terhitung:{},jumlahHitung:0,selesai:false,pilihan:[],token:0,prev:"",terbang:false,pindah:0,sudahPindah:{}};
-var GB_BENDA=["🎈","🌸","🍎","⭐","🐟","🦋","🍓","🚗"];
+var GB_BENDA=["🎈","🌸","🍎","⭐","🐟","🦋","🍓","🚗","🥭","🍌"];
 var GB_ANGKA=["","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh"];
 function gbStyle(){return '<style>'
 +'.gb-bounce{animation:gbBounce .65s ease}'
