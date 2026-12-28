@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<title>Zona Balita — Balita V2</title>
+<title>Zona Balita — Balita V3</title>
 <!-- Balita V1 (28 Desember 2026): aplikasi khusus Zona Balita, dipisah dari Wita's Learning Index-V4.41.
      Isi Zona Balita (Hewan/Benda/Huruf/Angka/Gabung Yuk/Warna, mode kunci + gembok orang tua,
      Atur Kosakata, rekaman bunyi dari Supabase) disalin utuh, tidak diubah.
@@ -14,7 +14,8 @@
      Panel Atur Suara (rekam/hapus bunyi) tetap di Wita's Learning akun guru.
      Balita V2: rekaman bunyi yang sudah diketahui/diputar pas online disimpan di tablet
      (file suara di Cache Storage, peta bunyi di localStorage), jadi pas offline tetap
-     pakai rekaman, bukan balik ke suara otomatis. -->
+     pakai rekaman, bukan balik ke suara otomatis.
+     Balita V3: Berhitung Benda jadi Main Yuk! (Gabung Yuk! + Hilang Yuk! pengurangan). Menu/fitur lain tidak diubah. -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Fredoka','Baloo 2','Comic Sans MS','Segoe UI',sans-serif;background:linear-gradient(180deg,#d9efff 0,#eaf5ff 340px,#f4faff 100%);color:#3d3428;margin:0;min-height:100dvh}
@@ -92,7 +93,7 @@ body.kunci-balita #balita-gembok{display:flex}
 <div class="sambutan-versi">Balita V2</div>
 <div class="sambutan-beruang">🧸</div>
 <h1 class="sambutan-judul">Zona Balita</h1>
-<div class="sambutan-sub">Hewan · Benda · Huruf · Angka · Gabung Yuk · Warna</div>
+<div class="sambutan-sub">Hewan · Benda · Huruf · Angka · Berhitung Benda · Warna</div>
 <button type="button" class="sambutan-mulai" onclick="mulaiBalitaKhusus()">▶️ Mulai</button>
 <div class="sambutan-catatan">Untuk orang tua: keluar dengan menahan 🔒 di pojok kanan bawah selama 2,5 detik, lalu jawab hitungan sederhana.</div>
 </div></div>
@@ -337,7 +338,7 @@ function balitaSimpanNama(){var n=el("balita-nama").value.trim();if(!n)return;
  balitaMenu();balitaUcap("Halo, "+balitaNamaUcap()+"!");}
 
 /* ===== V4.34 - BERHITUNG BENDA / GABUNG YUK! (Zona Balita) ===== */
-var gb={mode:"materi",level:5,bintang:0,a:0,b:0,benda:"🍎",terhitung:{},jumlahHitung:0,selesai:false,pilihan:[],token:0,prev:""};
+var gb={jenis:"gabung",mode:"materi",level:5,bintang:0,a:0,b:0,benda:"🍎",terhitung:{},jumlahHitung:0,selesai:false,pilihan:[],token:0,prev:"",terbang:false};
 var GB_BENDA=["🎈","🌸","🍎","⭐","🐟","🦋","🍓","🚗"];
 var GB_ANGKA=["","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh"];
 function gbStyle(){return '<style>'
@@ -363,6 +364,9 @@ function gbStyle(){return '<style>'
 +'#gb-persamaan{transition:opacity .35s ease,transform .35s ease}'
 +'.gb-persamaan-sembunyi{opacity:0;visibility:hidden;transform:scale(.75)}'
 +'.gb-persamaan-tampil{opacity:1;visibility:visible;transform:scale(1)}'
++'.gb-pudar{opacity:.42;filter:grayscale(.85)}'
++'.gb-putus{border:3px dashed #c9b8d9!important;background:rgba(255,255,255,.25)!important}'
++'.gb-terbang{position:fixed;z-index:9998;pointer-events:none;margin:0;transition:all .75s cubic-bezier(.45,-0.1,.35,1.25)}'
 +'</style>';}
 function gbMenuBtn(){
  return '<button type="button" onclick="gbMulai()" style="display:flex;align-items:center;gap:16px;text-align:left;border:3px solid #f3a8c6;border-radius:28px;padding:clamp(9px,1.4vh,20px) 18px;background:linear-gradient(135deg,#fde3ee,#fff3d6);cursor:pointer;font-family:'+BALITA_FONT+';color:#3d3428">'
@@ -371,29 +375,35 @@ function gbMenuBtn(){
  +'<span style="background:#e0507e;color:#fff;border-radius:50%;width:clamp(42px,min(7vw,5.8vh),62px);height:clamp(42px,min(7vw,5.8vh),62px);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">▶</span></button>';}
 function gbKembaliBtn(aksi){
  return '<button type="button" onclick="'+aksi+'" style="justify-self:start;border:0;background:none;font-weight:700;font-size:17px;color:#7a6f61;cursor:pointer;font-family:'+BALITA_FONT+';padding:2px">← Kembali</button>';}
-function gbMulai(){balitaBatalTes();gb.token++;gb.mode="materi";gb.level=5;gb.bintang=0;gb.prev="";
- var h=gbStyle()+'<div style="position:relative;text-align:center;padding-bottom:24px">'
- +'<span class="gb-awan" style="left:4%;top:70px;width:74px;height:30px"></span>'
- +'<span class="gb-awan" style="right:4%;top:110px;width:60px;height:25px"></span>'
- +'<span class="gb-awan" style="left:9%;bottom:36px;width:56px;height:23px"></span>'
- +'<span class="gb-awan" style="right:8%;bottom:70px;width:68px;height:28px"></span>'
- +'<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:start">'
- +gbKembaliBtn("gbKeluar()")
- +'<div style="margin-top:3cm;font-size:clamp(28px,4.6vw,44px);font-weight:800;color:#3b3b5c;line-height:1.15">Belajar Berhitung</div><span></span></div>'
- +'<div style="margin-top:clamp(26px,7vh,64px)"><span class="gb-apel-awal" style="font-size:clamp(62px,12vh,96px);line-height:1.1">🍎</span></div>'
- +'<div style="font-size:clamp(38px,7vw,64px);font-weight:800;color:#3b3b5c;line-height:1.2;margin-top:calc(8px + 2cm)">Gabung Yuk! 🍎 <span style="color:#7c5cd6">+</span> 🍎</div>'
- +'<button type="button" onclick="gbSoalBaru()" style="margin-top:clamp(22px,5vh,44px);border:3px solid #fff;border-radius:999px;padding:16px 52px;font-size:clamp(20px,3vw,26px);font-weight:800;color:#fff;background:#f48fb1;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 8px 22px rgba(244,143,177,.5)">Mulai Main ▶</button>'
- +'</div>';
+function gbMulai(){balitaBatalTes();gb.token++;
+ var kartu=function(jenis,bg,ikon,judul,warna,sub){
+  return '<button type="button" onclick="gbPilih(\''+jenis+'\')" style="height:min(62vh,560px);min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;border:4px solid #fff;border-radius:36px;padding:clamp(14px,3vh,30px) 10px;background:'+bg+';cursor:pointer;font-family:'+BALITA_FONT+';color:#3b3b5c;box-shadow:0 8px 22px rgba(61,52,40,.10)">'
+  +'<span style="font-size:clamp(44px,9vh,78px);line-height:1.15">'+ikon+'</span>'
+  +'<span style="font-size:clamp(34px,6.5vh,58px);font-weight:800;color:'+warna+';line-height:1.1">'+judul+'</span>'
+  +'<span style="font-size:clamp(17px,2.6vh,23px);font-weight:700;color:#7a6f61">'+sub+'</span></button>';};
+ var h=gbStyle()+'<div style="position:relative;text-align:center;max-width:1180px;margin:0 auto;width:100%">'
+ +'<span class="gb-awan" style="left:4%;top:70px;width:74px;height:30px"></span><span class="gb-awan" style="right:4%;top:110px;width:60px;height:25px"></span>'
+ +'<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px">'
+ +'<div style="justify-self:start;display:flex;align-items:center;gap:8px">'
+ +'<button type="button" onclick="gbKeluar()" style="border:0;background:rgba(255,255,255,.92);border-radius:50%;width:44px;height:44px;font-size:20px;font-weight:800;color:#5b5b7a;cursor:pointer;box-shadow:0 3px 10px rgba(61,52,40,.10)">←</button>'
+ +'<span style="background:rgba(255,255,255,.92);border-radius:999px;padding:8px 16px;font-weight:800;font-size:18px;color:#3b3b5c;box-shadow:0 3px 10px rgba(61,52,40,.10)">⭐ x '+gb.bintang+'</span></div>'
+ +'<div style="font-size:clamp(30px,5vw,46px);font-weight:800;color:#3b3b5c">Main Yuk!</div><span></span></div>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,34px);margin-top:clamp(14px,3vh,30px)">'
+ +kartu("gabung","linear-gradient(180deg,#fde3ee,#fff0f6)","🍎 <span style=\"color:#3b3b5c\">+</span> 🍎","Gabung Yuk!","#e0507e","Penjumlahan")
+ +kartu("hilang","linear-gradient(180deg,#d9efff,#eef7ff)","🍎 <span style=\"color:#3b3b5c\">−</span> <span style=\"opacity:.4;filter:grayscale(.9)\">🍎</span>","Hilang Yuk!","#2f7fc4","Pengurangan")
+ +'</div></div>';
  balitaLayar(h);balitaPanaskanSuara();}
+function gbPilih(jenis){gb.jenis=jenis;gb.mode="materi";gb.level=5;gb.prev="";gbSoalBaru();}
 function gbKeluar(){gb.token++;balitaBatalTes();balitaMenu();}
 function gbSoalBaru(){gb.token++;
  var a=1,b=1,benda=gb.benda,kunci="",coba=0;
- do{var total=2+Math.floor(Math.random()*(gb.level-1));a=1+Math.floor(Math.random()*(total-1));b=total-a;
-  benda=GB_BENDA[Math.floor(Math.random()*GB_BENDA.length)];kunci=a+"+"+b+benda;coba++;}
+ do{if(gb.jenis==="hilang"){a=2+Math.floor(Math.random()*(gb.level-1));b=1+Math.floor(Math.random()*Math.min(5,a-1));}
+  else{var total=2+Math.floor(Math.random()*(gb.level-1));a=1+Math.floor(Math.random()*(total-1));b=total-a;}
+  benda=GB_BENDA[Math.floor(Math.random()*GB_BENDA.length)];kunci=gb.jenis+a+"-"+b+benda;coba++;}
  while(kunci===gb.prev&&coba<30);
- gb.prev=kunci;gb.a=a;gb.b=b;gb.benda=benda;gb.terhitung={};gb.jumlahHitung=0;gb.selesai=false;
- var hasil=a+b;
- if(gb.mode==="tes"){var kandidat=[hasil-2,hasil-1,hasil+1,hasil+2].filter(function(n){return n>=1&&n<=gb.level;});
+ gb.prev=kunci;gb.a=a;gb.b=b;gb.benda=benda;gb.terhitung={};gb.jumlahHitung=0;gb.selesai=false;gb.terbang=false;
+ var hasil=gb.jenis==="hilang"?a-b:a+b;
+ if(gb.mode==="tes"){var kandidat=[hasil-2,hasil-1,hasil+1,hasil+2].filter(function(n){return n>=1&&n<=(gb.jenis==="hilang"?gb.a-1:gb.level);});
   kandidat.sort(function(){return Math.random()-0.5;});
   gb.pilihan=[hasil,kandidat[0],kandidat[1]].sort(function(){return Math.random()-0.5;});}
  gbGambar();gbUcapSoal();}
@@ -401,14 +411,18 @@ function gbUkuran(n){var m=Math.min(window.innerHeight*0.16,window.innerWidth*0.
  if(n===3)m*=0.92;else if(n===4)m*=0.84;else if(n===5)m*=0.76;else if(n===6)m*=0.68;else if(n>=7)m*=0.58;
  return Math.max(40,Math.round(m));}
 function gbKotak(sisi,jumlah,geser){
- var uk=gbUkuran(jumlah),h='<div id="gb-'+sisi+'" style="display:flex;flex-direction:column;align-items:center;min-width:0">'
+ var uk=gbUkuran(Math.max(gb.a,gb.b)),h='<div id="gb-'+sisi+'" style="display:flex;flex-direction:column;align-items:center;min-width:0">'
  +'<div style="width:clamp(56px,10vh,88px);height:clamp(56px,10vh,88px);border-radius:50%;background:#ffd166;border:4px solid #fff;box-shadow:0 4px 12px rgba(61,52,40,.16);display:flex;align-items:center;justify-content:center;font-size:clamp(32px,6vh,52px);font-weight:800;color:#3b3b5c;line-height:1">'+jumlah+'</div>'
  +'<div style="height:1cm;flex:none"></div>'
- +'<div style="width:100%;box-sizing:border-box;border:3px solid rgba(255,255,255,.95);background:rgba(255,255,255,.38);border-radius:34px;padding:clamp(14px,2vh,22px) clamp(10px,1.5vw,18px);min-height:clamp(110px,23vh,220px);display:flex;flex-wrap:wrap;gap:14px;align-items:center;align-content:center;justify-content:center">';
- for(var i=0;i<jumlah;i++){var id=sisi+i,nomor=gb.terhitung[id];
-  h+='<button type="button" class="gb-masuk" onclick="gbTap(\''+id+'\',this)" style="animation-delay:'+(((geser||0)+i)*0.16)+'s;position:relative;border:2px solid #f8bbd0;background:#ffe0ec;border-radius:50%;width:'+uk+'px;height:'+uk+'px;font-size:'+Math.round(uk*0.58)+'px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:'+BALITA_FONT+'">'
-  +gb.benda
-  +'<span class="gb-nomor" style="position:absolute;top:-7px;right:-7px;width:28px;height:28px;border-radius:50%;background:#ffd166;border:2px solid #fff;color:#3b3b5c;font-size:16px;font-weight:800;display:'+(nomor?"flex":"none")+';align-items:center;justify-content:center;line-height:1">'+(nomor||"")+'</span></button>';}
+ +'<div style="width:100%;box-sizing:border-box;border:3px solid rgba(255,255,255,.95);background:rgba(255,255,255,.38);border-radius:34px;padding:clamp(14px,2vh,22px) clamp(10px,1.5vw,18px);min-height:clamp(110px,23vh,220px);display:flex;flex-wrap:wrap;gap:14px;align-items:center;align-content:center;justify-content:center;overflow:hidden">';
+ for(var i=0;i<jumlah;i++){var id=sisi+i,nomor=gb.terhitung[id],putus=false,pudar=false;
+  if(gb.jenis==="hilang"){
+   if(sisi==="kanan"&&!gb.terbang)putus=true;
+   if(sisi==="kanan"&&gb.terbang)pudar=true;
+   if(sisi==="kiri"&&gb.terbang&&i>=gb.a-gb.b)putus=true;}
+  if(putus){h+='<span id="gb-slot-'+id+'" class="gb-putus" style="border-radius:50%;width:'+uk+'px;height:'+uk+'px;display:flex;flex:none"></span>';continue;}
+  h+='<button type="button" id="gb-item-'+id+'" class="gb-masuk'+(pudar?" gb-pudar":"")+'" onclick="gbTap(\''+id+'\',this)" style="animation-delay:'+(((geser||0)+i)*0.16)+'s;position:relative;border:2px solid #f8bbd0;background:#ffe0ec;border-radius:50%;width:'+uk+'px;height:'+uk+'px;font-size:'+Math.round(uk*0.58)+'px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:'+BALITA_FONT+';flex:none">'
+  +gb.benda+'<span class="gb-nomor" style="position:absolute;top:-7px;right:-7px;width:28px;height:28px;border-radius:50%;background:#ffd166;border:2px solid #fff;color:#3b3b5c;font-size:16px;font-weight:800;display:'+(nomor?"flex":"none")+';align-items:center;justify-content:center;line-height:1">'+(nomor||"")+'</span></button>';}
  return h+'</div></div>';}
 function gbToggle(pilihan,aktif,aksi){
  var h='<div style="display:flex;background:rgba(255,255,255,.92);border-radius:999px;padding:5px;box-shadow:0 3px 10px rgba(61,52,40,.10)">';
@@ -418,8 +432,8 @@ function gbToggle(pilihan,aktif,aksi){
 function gbGambar(){
  var h=gbStyle()+'<div style="max-width:1180px;margin:0 auto;width:100%">'
  +'<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px">'
- +gbKembaliBtn("gbKeluar()")
- +'<div style="margin-top:min(1cm,4.5vh);font-size:clamp(28px,4.6vw,42px);font-weight:800;color:#3b3b5c;line-height:1.15">Gabung Yuk!</div>'
+ +gbKembaliBtn("gbMulai()")
+ +'<div style="margin-top:min(1cm,4.5vh);font-size:clamp(28px,4.6vw,42px);font-weight:800;color:#3b3b5c;line-height:1.15">'+(gb.jenis==="hilang"?"Hilang Yuk!":"Gabung Yuk!")+'</div>'
  +'<div style="justify-self:end;display:flex;align-items:center;gap:10px">'
  +'<span style="background:rgba(255,255,255,.92);border-radius:999px;padding:8px 16px;font-weight:800;font-size:18px;color:#3b3b5c;box-shadow:0 3px 10px rgba(61,52,40,.10)">⭐ x <span id="gb-bintang">'+gb.bintang+'</span></span>'
  +'<button type="button" onclick="balitaFullscreen()" title="Layar penuh" style="border:0;background:rgba(255,255,255,.92);border-radius:50%;width:44px;height:44px;font-size:19px;color:#5b5b7a;cursor:pointer;box-shadow:0 3px 10px rgba(61,52,40,.10)">⛶</button>'
@@ -430,12 +444,12 @@ function gbGambar(){
  +'</div>'
  +'<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(6px,2vw,22px);align-items:stretch;margin-top:calc(14px + min(1cm,4.5vh))">'
  +gbKotak("kiri",gb.a,0)
- +'<div style="display:flex;align-items:center;padding-top:calc(clamp(56px,10vh,88px) + 1cm)"><span id="gb-plus" style="display:inline-block;font-size:clamp(52px,9.5vh,84px);font-weight:800;color:#f06292;line-height:1">+</span></div>'
+ +'<div style="display:flex;align-items:center;padding-top:calc(clamp(56px,10vh,88px) + 1cm)"><span id="gb-plus" style="display:inline-block;font-size:clamp(52px,9.5vh,84px);font-weight:800;color:#f06292;line-height:1">'+(gb.jenis==="hilang"?"−":"+")+'</span></div>'
  +gbKotak("kanan",gb.b,gb.a)
  +'</div>'
  +'<div id="gb-persamaan" class="gb-persamaan-sembunyi" style="display:'+(gb.mode==="tes"?"none":"block")+';text-align:center;margin-top:clamp(10px,2.2vh,24px)">'
  +'<span style="display:inline-block;background:#fff8ec;border:3px solid #a9c8f5;border-radius:26px;padding:6px clamp(22px,5vw,48px);font-size:clamp(34px,7.5vh,64px);font-weight:800;color:#3b3b5c;line-height:1.2">'
- +gb.a+' <span style="color:#f06292">+</span> '+gb.b+' <span style="color:#f06292">=</span> <span id="gb-hasil" style="color:#f06292">?</span></span></div>';
+ +gb.a+' <span style="color:#f06292">'+(gb.jenis==="hilang"?"−":"+")+'</span> '+gb.b+' <span style="color:#f06292">=</span> <span id="gb-hasil" style="color:#f06292">?</span></span></div>';
  if(gb.mode==="tes"){
   h+='<div id="gb-pilihan" style="display:flex;justify-content:center;gap:clamp(10px,3vw,26px);margin-top:clamp(10px,2.2vh,22px)">';
   gb.pilihan.forEach(function(n){
@@ -450,25 +464,41 @@ function gbSetMode(m){if(gb.mode===m)return;gb.mode=m;gbSoalBaru();}
 function gbSetLevel(l){l=parseInt(l);if(gb.level===l)return;gb.level=l;gbSoalBaru();}
 function gbBounce(id,kecil){var e=el(id);if(!e)return;var k=kecil?"gb-bounce-kecil":"gb-bounce";
  e.classList.remove("gb-bounce");e.classList.remove("gb-bounce-kecil");void e.offsetWidth;e.classList.add(k);}
-function gbUcapSoal(){if(!el("gb-kiri"))return;var token=++gb.token;
- var penutup=gb.mode==="tes"?"jadi berapa semua?":"tap bendanya, hitung yuk!";
- var langkah=[[GB_ANGKA[gb.a],"gb-kiri",false],["tambah","gb-plus",true],[GB_ANGKA[gb.b],"gb-kanan",false],[penutup,null,false]];
- var jalan=function(i){if(token!==gb.token||i>=langkah.length||!el("gb-kiri"))return;
-  var teks=langkah[i][0],target=langkah[i][1],kecil=langkah[i][2];
-  var sudahBounce=false,maju=false;
+function gbUcapSoal(){if(!el("gb-kiri"))return;var token=++gb.token,hilang=gb.jenis==="hilang";
+ var langkah=[[GB_ANGKA[gb.a],"gb-kiri",false],[hilang?"kurang":"tambah","gb-plus",true],[GB_ANGKA[gb.b],"gb-kanan",false]];
+ if(!hilang)langkah.push([gb.mode==="tes"?"jadi berapa semua?":"tap bendanya, hitung yuk!",null,false]);
+ var jalan=function(i){if(token!==gb.token||!el("gb-kiri"))return;
+  if(i>=langkah.length){if(hilang&&!gb.terbang)gbTerbang(token);return;}
+  var teks=langkah[i][0],target=langkah[i][1],kecil=langkah[i][2],sudahBounce=false,maju=false;
   var bounce=function(){if(!sudahBounce){sudahBounce=true;if(target)gbBounce(target,kecil);}};
-  var lanjut=function(){if(maju)return;maju=true;clearTimeout(timer);
-   setTimeout(function(){jalan(i+1);},80);};
+  var lanjut=function(){if(maju)return;maju=true;clearTimeout(timer);setTimeout(function(){jalan(i+1);},80);};
   var timer=setTimeout(lanjut,teks.length>12?3400:2100);
   setTimeout(function(){if(token===gb.token)bounce();},1000);
   balitaUcap(teks,lanjut,"id",function(){if(token===gb.token)bounce();},0.82);};
  jalan(0);}
+function gbTerbang(token){var sisa=gb.a-gb.b,indeks=0;
+ var satu=function(){if(token!==gb.token||!el("gb-kiri"))return;
+  if(indeks>=gb.b){gb.terbang=true;gbGambar();
+   var teks=gb.mode==="tes"?(GB_ANGKA[gb.a]+" kurang "+GB_ANGKA[gb.b]+", sisa berapa?"):"tap yang sisa, hitung yuk!";
+   setTimeout(function(){if(token===gb.token&&el("gb-kiri"))balitaUcap(teks,null,"id",null,0.85);},250);return;}
+  var dari=el("gb-item-kiri"+(sisa+indeks)),ke=el("gb-slot-kanan"+indeks);indeks++;
+  if(!dari||!ke){satu();return;}
+  var r1=dari.getBoundingClientRect(),r2=ke.getBoundingClientRect(),klon=dari.cloneNode(true);
+  klon.removeAttribute("id");klon.className="gb-terbang";
+  klon.style.left=r1.left+"px";klon.style.top=r1.top+"px";klon.style.width=r1.width+"px";klon.style.height=r1.height+"px";
+  document.body.appendChild(klon);dari.style.visibility="hidden";
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+   klon.style.left=r2.left+"px";klon.style.top=r2.top+"px";klon.style.width=r2.width+"px";klon.style.height=r2.height+"px";klon.style.opacity=".42";klon.style.filter="grayscale(.85)";});});
+  setTimeout(gbPopSuara,650);
+  setTimeout(function(){klon.remove();satu();},820);};
+ satu();}
 function gbPopSuara(){if(typeof suaraAktif!=="undefined"&&!suaraAktif)return;
  try{nadaSuara(660,0,0.12,0.16,0.2);nadaSuara(990,0.06,0.14,0.14,0.2);}catch(e){}}
 function gbTap(id,btn){var token=++gb.token;
+ if(gb.jenis==="hilang"&&(!gb.terbang||id.indexOf("kanan")===0)){btn.classList.remove("gb-wobble");void btn.offsetWidth;btn.classList.add("gb-wobble");return;}
  var nomor=gb.terhitung[id],baru=false;
  if(!nomor){gb.jumlahHitung++;nomor=gb.jumlahHitung;gb.terhitung[id]=nomor;baru=true;}
- var terakhir=gb.mode==="materi"&&!gb.selesai&&gb.jumlahHitung>=gb.a+gb.b;
+ var terakhir=gb.mode==="materi"&&!gb.selesai&&gb.jumlahHitung>=(gb.jenis==="hilang"?gb.a-gb.b:gb.a+gb.b);
  var sudahKeSelesai=false;
  var keSelesai=function(){if(sudahKeSelesai)return;sudahKeSelesai=true;
   setTimeout(function(){if(token===gb.token&&el("gb-kiri"))gbSelesaiBenar();},280);};
@@ -485,7 +515,7 @@ function gbConfetti(){var warna=["#f48fb1","#ffd166","#8ecdf0","#9fe3bb","#c3a6f
   sp.style.animationDuration=(1.8+Math.random()*1.4)+"s";sp.style.animationDelay=(Math.random()*0.5)+"s";
   document.body.appendChild(sp);(function(x){setTimeout(function(){x.remove();},3800);})(sp);}}
 function gbSelesaiBenar(){if(gb.selesai)return;gb.selesai=true;gb.bintang++;
- var hasil=gb.a+gb.b,e=el("gb-hasil"),b=el("gb-bintang");
+ var hasil=gb.jenis==="hilang"?gb.a-gb.b:gb.a+gb.b,e=el("gb-hasil"),b=el("gb-bintang");
  if(e){e.textContent=hasil;e.classList.remove("gb-pop");void e.offsetWidth;e.classList.add("gb-pop");}
  if(b)b.textContent=gb.bintang;
  var pers=el("gb-persamaan");if(pers){pers.style.display="block";pers.classList.remove("gb-persamaan-sembunyi");pers.classList.add("gb-persamaan-tampil");}
@@ -496,15 +526,15 @@ function gbSelesaiBenar(){if(gb.selesai)return;gb.selesai=true;gb.bintang++;
  try{balitaSorak();}catch(err){}
  gbConfetti();
  var token=++gb.token;
- var puji=gb.mode==="tes"?"Benar! "+GB_ANGKA[gb.a]+" ditambah "+GB_ANGKA[gb.b]+" jadi "+GB_ANGKA[hasil]+".":GB_ANGKA[gb.a]+" tambah "+GB_ANGKA[gb.b]+" sama dengan "+GB_ANGKA[hasil]+".";
+ var puji=gb.jenis==="hilang"?(gb.mode==="tes"?"Benar! "+GB_ANGKA[gb.a]+" dikurang "+GB_ANGKA[gb.b]+" jadi "+GB_ANGKA[hasil]+".":GB_ANGKA[gb.a]+" kurang "+GB_ANGKA[gb.b]+" sama dengan "+GB_ANGKA[hasil]+"."):(gb.mode==="tes"?"Benar! "+GB_ANGKA[gb.a]+" ditambah "+GB_ANGKA[gb.b]+" jadi "+GB_ANGKA[hasil]+".":GB_ANGKA[gb.a]+" tambah "+GB_ANGKA[gb.b]+" sama dengan "+GB_ANGKA[hasil]+".");
  if(el("gb-kiri"))balitaUcap(puji,null,"id",null,0.85);}
 function gbPilihJawaban(n,btn){if(gb.selesai)return;gb.token++;
- if(n===gb.a+gb.b){btn.style.background="#b9ecc8";btn.style.borderColor="#57c785";gbSelesaiBenar();return;}
+ if(n===(gb.jenis==="hilang"?gb.a-gb.b:gb.a+gb.b)){btn.style.background="#b9ecc8";btn.style.borderColor="#57c785";gbSelesaiBenar();return;}
  btn.classList.remove("gb-goyang");void btn.offsetWidth;btn.classList.add("gb-goyang");
  btn.disabled=true;btn.style.opacity="0.35";btn.style.filter="grayscale(1)";btn.style.cursor="default";
  try{mainkanSuaraSalah();}catch(e){}
  var token=gb.token;
- if(el("gb-kiri"))balitaUcap("Coba hitung lagi yuk",null,"id",null,0.85);}
+ if(el("gb-kiri"))balitaUcap(gb.jenis==="hilang"?"coba hitung yang sisa lagi yuk":"Coba hitung lagi yuk",null,"id",null,0.85);}
 
 function balitaPilihKat(k){balitaBatalTes();balita.kat=k;balita.mode="materi";balitaGambar();}
 function balitaToggle(pilihan,aktif,aksi,warna){
