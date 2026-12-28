@@ -6,12 +6,15 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<title>Zona Balita — Balita V1</title>
+<title>Zona Balita — Balita V2</title>
 <!-- Balita V1 (28 Desember 2026): aplikasi khusus Zona Balita, dipisah dari Wita's Learning Index-V4.41.
      Isi Zona Balita (Hewan/Benda/Huruf/Angka/Gabung Yuk/Warna, mode kunci + gembok orang tua,
      Atur Kosakata, rekaman bunyi dari Supabase) disalin utuh, tidak diubah.
      Bedanya cuma pintu masuk/keluar: layar sambutan + tombol Mulai, keluar balik ke sambutan.
-     Panel Atur Suara (rekam/hapus bunyi) tetap di Wita's Learning akun guru. -->
+     Panel Atur Suara (rekam/hapus bunyi) tetap di Wita's Learning akun guru.
+     Balita V2: rekaman bunyi yang sudah diketahui/diputar pas online disimpan di tablet
+     (file suara di Cache Storage, peta bunyi di localStorage), jadi pas offline tetap
+     pakai rekaman, bukan balik ke suara otomatis. -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Fredoka','Baloo 2','Comic Sans MS','Segoe UI',sans-serif;background:linear-gradient(180deg,#d9efff 0,#eaf5ff 340px,#f4faff 100%);color:#3d3428;margin:0;min-height:100dvh}
@@ -86,7 +89,7 @@ body.kunci-balita #balita-gembok{display:flex}
 </head><body>
 <div class="wrap">
 <div id="balita-sambutan"><div class="sambutan-kartu">
-<div class="sambutan-versi">Balita V1</div>
+<div class="sambutan-versi">Balita V2</div>
 <div class="sambutan-beruang">🧸</div>
 <h1 class="sambutan-judul">Zona Balita</h1>
 <div class="sambutan-sub">Hewan · Benda · Huruf · Angka · Gabung Yuk · Warna</div>
@@ -745,19 +748,46 @@ function bacaSuaraEPilihan(){if(bacaSuaraEPilihanCache){
 
 /* Atur Suara Bunyi (bagian guru saja): rekam/upload per bunyi, tersimpan di Supabase Storage.
    Di belajar baca, bunyi yang sudah ada rekamannya memakai suara itu, yang belum tetap suara otomatis. */
+/* Balita V2: peta bunyi->file rekaman disimpan di tablet, jadi pas offline
+   aplikasi tetap tahu bunyi mana yang punya rekaman. Yang disimpan cuma
+   yang ada rekamannya; yang belum ada tidak disimpan, biar rekaman baru
+   dari Wita's Learning tetap ketahuan pas online lagi. */
 var suaraBunyiCache={};
+try{var _petaSuara=JSON.parse(localStorage.getItem("zona_balita_suara_bunyi")||"{}");
+ if(_petaSuara&&typeof _petaSuara==="object")Object.keys(_petaSuara).forEach(function(b){
+  if(/^[bcdfghjklmnpqrstvwxyz][aiueo]$/.test(b)&&typeof _petaSuara[b]==="string")suaraBunyiCache[b]=_petaSuara[b];});}catch(e){}
+function simpanPetaSuaraBunyi(){try{var peta={};Object.keys(suaraBunyiCache).forEach(function(b){
+ if(suaraBunyiCache[b])peta[b]=suaraBunyiCache[b];});
+ localStorage.setItem("zona_balita_suara_bunyi",JSON.stringify(peta));}catch(e){}}
 var rekamBunyi={mr:null,potongan:[],blob:null,bunyi:""};
 function suaraBunyiTerpilih(){var h=document.getElementById("suara-bunyi-huruf"),v=document.getElementById("suara-bunyi-vokal");return ((h?h.value:"m")+(v?v.value:"a")).toLowerCase();}
 function suaraBunyiStatus(t){var e=document.getElementById("status-suara-bunyi");if(e)e.textContent=t;}
 function suaraBunyiUrl(file){return SUPABASE_URL+"/storage/v1/object/public/materi/"+encodeURIComponent("suara/"+file);}
+/* Balita V2: simpan file rekaman ke tablet di belakang layar (satu-satu,
+   yang belum kesimpen saja), biar pas offline tetap bisa diputar */
+function simpanSuaraOfflineSemua(peta){
+ if(!window.caches||!peta)return;
+ var files=Object.keys(peta).map(function(b){return peta[b];}).filter(Boolean);
+ if(!files.length)return;
+ caches.open("zona-balita-suara-v1").then(function(cache){
+  var rantai=Promise.resolve();
+  files.forEach(function(file){var url=suaraBunyiUrl(file);
+   rantai=rantai.then(function(){return cache.match(url);}).then(function(hit){
+    if(!hit)return cache.add(url);}).catch(function(){});});
+  return rantai;}).catch(function(){});
+}
 async function cariSuaraBunyi(bunyi,segarkan){
  if(!segarkan&&Object.prototype.hasOwnProperty.call(suaraBunyiCache,bunyi))return suaraBunyiCache[bunyi];
  var exts=["mp3","m4a","wav","webm","ogg"];
+ var adaJawaban=false;
  var hasil=await Promise.all(exts.map(async function(ext){
-  try{var r=await fetch(suaraBunyiUrl(bunyi+"."+ext),{method:"HEAD"});return r.ok?bunyi+"."+ext:null;}catch(e){return null;}
+  try{var r=await fetch(suaraBunyiUrl(bunyi+"."+ext),{method:"HEAD"});adaJawaban=true;return r.ok?bunyi+"."+ext:null;}catch(e){return null;}
  }));
  var file=null;for(var i=0;i<hasil.length;i++){if(hasil[i]){file=hasil[i];break;}}
- suaraBunyiCache[bunyi]=file;return file;
+ /* Balita V2: kalau lagi offline (semua cek gagal), jangan hapus peta
+    rekaman yang sudah kesimpen di tablet */
+ if(file||adaJawaban){suaraBunyiCache[bunyi]=file;simpanPetaSuaraBunyi();}
+ return suaraBunyiCache[bunyi]||null;
 }
 /* V4.11: satu kali ambil daftar rekaman, semua bunyi langsung ketahuan
    ada rekamannya atau tidak, jadi pas anak jawab tidak nunggu jaringan */
@@ -777,6 +807,7 @@ function bacaSiapkanCacheBunyi(){
    if(m)peta[m[1]]=nama;});
   "bcdfghjklmnpqrstvwxyz".split("").forEach(function(k){
    "aiueo".split("").forEach(function(v){suaraBunyiCache[k+v]=peta[k+v]||null;});});
+  simpanPetaSuaraBunyi();simpanSuaraOfflineSemua(peta);
   suaraBunyiCacheSiap=true;})
  .catch(function(){})
  .then(function(){suaraBunyiCacheJanji=null;});
@@ -1310,7 +1341,7 @@ function bacaPilihBesar(besar){baca.besar=besar;bacaPilihHuruf();
  balitaUcap(besar?"Huruf besar!":"Huruf kecil!");}
 function bacaPilihSuaraAwal(n){baca.suara=n;if(n===1){baca.slot[2]=null;baca.slot[3]=null;}bacaPilihHuruf();
  balitaUcap(n===1?"Satu suara!":(n===2?"Dua suara!":"Kata bergambar!"));}
-function bacaMulaiAwal(){balitaPanaskanSuara();
+function bacaMulaiAwal(){balitaPanaskanSuara();try{bacaSiapkanCacheBunyi();}catch(e){}
  if(!baca.pilih){balitaUcap("Pilih Materi atau Tes dulu ya!");return;}
  if(baca.pilih==="tes"){baca.mode="tes";baca.suara=1;baca.tesBintang=0;bacaTesBaru(true);return;}
  baca.mode="materi";baca.slot=[null,null,null,null];baca.atur=false;bacaGambar();
@@ -1564,7 +1595,7 @@ function mulaiBalitaKhusus(){hide("balita-sambutan");bukaZonaBalita();}
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function() {
-    navigator.serviceWorker.register("./sw.js").catch(function() {});
+    navigator.serviceWorker.register("./sw.js").then(function(reg){if(reg&&reg.update)reg.update().catch(function(){});}).catch(function() {});
   });
 }
 </script>

@@ -1,28 +1,24 @@
-/* Zona Balita V1 - service worker */
-var CACHE = "zona-balita-v1";
-var FILE_AWAL = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-512.png",
-  "./apple-touch-icon.png"
-];
+/* Zona Balita V2 - service worker
+   V2: rekaman bunyi Belajar Baca dari Supabase disimpan di tablet
+   (cache zona-balita-suara-v1, tidak ikut terhapus pas aplikasi update),
+   jadi bunyi yang sudah pernah diputar/diketahui pas online tetap
+   bunyi pas offline, tidak balik ke suara otomatis. */
+var CACHE = "zona-balita-v2";
+var CACHE_SUARA = "zona-balita-suara-v1";
+var BERKAS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function(event) {
   event.waitUntil(
-    caches.open(CACHE)
-      .then(function(cache) { return cache.addAll(FILE_AWAL); })
+    caches.open(CACHE).then(function(cache) { return cache.addAll(BERKAS); })
       .then(function() { return self.skipWaiting(); })
   );
 });
 
 self.addEventListener("activate", function(event) {
   event.waitUntil(
-    caches.keys().then(function(nama) {
-      return Promise.all(nama.map(function(n) {
-        return n === CACHE ? null : caches.delete(n);
+    caches.keys().then(function(keys) {
+      return Promise.all(keys.map(function(k) {
+        if (k !== CACHE && k !== CACHE_SUARA) return caches.delete(k);
       }));
     }).then(function() { return self.clients.claim(); })
   );
@@ -32,6 +28,49 @@ self.addEventListener("fetch", function(event) {
   var req = event.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
+
+  /* Rekaman bunyi dari Supabase: online ambil yang segar sekalian simpan
+     salinannya di tablet; offline atau jaringan lambat, pakai simpanan */
+  var jalur = url.pathname;
+  try { jalur = decodeURIComponent(url.pathname); } catch (e) {}
+  if (url.hostname.slice(-13) === ".supabase.co" &&
+      jalur.indexOf("/storage/v1/object/public/materi/suara/") !== -1) {
+    var kunci = url.origin + url.pathname;
+    var tandaiSelesai = function() {};
+    event.waitUntil(new Promise(function(resolve) { tandaiSelesai = resolve; }));
+    event.respondWith(
+      caches.open(CACHE_SUARA).then(function(cache) {
+        return cache.match(kunci).then(function(cached) {
+          var jaringan = fetch(req).then(function(res) {
+            var simpan;
+            if (res && res.ok && !req.headers.get("range")) {
+              simpan = cache.put(kunci, res.clone());
+            } else if (res && (res.ok || res.type === "opaque")) {
+              /* permintaan audio biasanya sepotong (range) / opaque:
+                 simpan file utuhnya di belakang layar */
+              simpan = fetch(kunci).then(function(utuh) {
+                if (utuh && utuh.ok) return cache.put(kunci, utuh);
+              });
+            } else {
+              simpan = Promise.resolve();
+            }
+            Promise.resolve(simpan).catch(function() {}).then(function() { tandaiSelesai(); });
+            return res;
+          }, function(err) {
+            tandaiSelesai();
+            throw err;
+          });
+          if (!cached) return jaringan;
+          var lambat = new Promise(function(resolve) {
+            setTimeout(function() { resolve(cached); }, 350);
+          });
+          return Promise.race([jaringan, lambat]).catch(function() { return cached; });
+        });
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === "navigate") {
