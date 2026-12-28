@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<title>Zona Balita — Balita V4</title>
+<title>Zona Balita — Balita V7</title>
 <!-- Balita V1 (28 Desember 2026): aplikasi khusus Zona Balita, dipisah dari Wita's Learning Index-V4.41.
      Isi Zona Balita (Hewan/Benda/Huruf/Angka/Gabung Yuk/Warna, mode kunci + gembok orang tua,
      Atur Kosakata, rekaman bunyi dari Supabase) disalin utuh, tidak diubah.
@@ -16,7 +16,10 @@
      (file suara di Cache Storage, peta bunyi di localStorage), jadi pas offline tetap
      pakai rekaman, bukan balik ke suara otomatis.
      Balita V3: Berhitung Benda jadi Main Yuk! (Gabung Yuk! + Hilang Yuk! pengurangan). Menu/fitur lain tidak diubah. V3 dikunci (drag mulus).
-     Balita V4: judul+toggle dipepetkan ke atas, lingkaran kuning diperkecil, area gambar naik, pilihan Tes anti-undefined. Drag tidak diubah. -->
+     Balita V4: judul+toggle dipepetkan ke atas, lingkaran kuning diperkecil, area gambar naik, pilihan Tes anti-undefined. Drag tidak diubah. V4 dikunci.
+     Balita V5: Tes Hilang Yuk! geser tanpa efek membal; setelah dipindah, tap sisa kolom 1 keluar angka hitungan. V5 dikunci.
+     Balita V6: toggle Bantuan/Mandiri, Mandiri tanpa angka+suara bantuan hitung, tap mandiri jadi centang hijau. V6 dikunci.
+     Balita V7: Materi Hilang Yuk! kotak persamaan keluar setelah sisa kolom 1 di-tap semua. -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Fredoka','Baloo 2','Comic Sans MS','Segoe UI',sans-serif;background:linear-gradient(180deg,#d9efff 0,#eaf5ff 340px,#f4faff 100%);color:#3d3428;margin:0;min-height:100dvh}
@@ -339,7 +342,7 @@ function balitaSimpanNama(){var n=el("balita-nama").value.trim();if(!n)return;
  balitaMenu();balitaUcap("Halo, "+balitaNamaUcap()+"!");}
 
 /* ===== V4.34 - BERHITUNG BENDA / GABUNG YUK! (Zona Balita) ===== */
-var gb={jenis:"gabung",mode:"materi",level:5,bintang:0,a:0,b:0,benda:"🍎",terhitung:{},jumlahHitung:0,selesai:false,pilihan:[],token:0,prev:"",terbang:false,pindah:0,sudahPindah:{}};
+var gb={jenis:"gabung",mode:"materi",level:5,bantuan:1,bintang:0,a:0,b:0,benda:"🍎",terhitung:{},jumlahHitung:0,selesai:false,pilihan:[],token:0,prev:"",terbang:false,pindah:0,sudahPindah:{}};
 var GB_BENDA=["🎈","🌸","🍎","⭐","🐟","🦋","🍓","🚗"];
 var GB_ANGKA=["","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh"];
 function gbStyle(){return '<style>'
@@ -402,7 +405,7 @@ function gbSoalBaru(){gb.token++;
   else{var total=2+Math.floor(Math.random()*(gb.level-1));a=1+Math.floor(Math.random()*(total-1));b=total-a;}
   benda=GB_BENDA[Math.floor(Math.random()*GB_BENDA.length)];kunci=gb.jenis+a+"-"+b+benda;coba++;}
  while(kunci===gb.prev&&coba<30);
- gb.prev=kunci;gb.a=a;gb.b=b;gb.benda=benda;gb.terhitung={};gb.jumlahHitung=0;gb.selesai=false;gb.terbang=false;gb.pindah=0;gb.sudahPindah={};
+ gb.prev=kunci;gb.a=a;gb.b=b;gb.benda=benda;gb.terhitung={};gb.jumlahHitung=0;gb.selesai=false;gb.terbang=false;gb.pindah=0;gb.sudahPindah={};gb.pilihanTampil=false;
  var hasil=gb.jenis==="hilang"?a-b:a+b;
  if(gb.mode==="tes"){var kandidat=[hasil-2,hasil-1,hasil+1,hasil+2,hasil+3,1,2,3].filter(function(n,i,arr){return n>=1&&n<=gb.level&&n!==hasil&&arr.indexOf(n)===i;});
   kandidat.sort(function(){return Math.random()-0.5;});
@@ -422,8 +425,8 @@ function gbKotak(sisi,jumlah,geser){
    if(sisi==="kanan"&&i<gb.pindah)pudar=true;
    if(sisi==="kiri"&&gb.sudahPindah[id])putus=true;}
   if(putus){h+='<span id="gb-slot-'+id+'" class="gb-putus" style="border-radius:50%;width:'+uk+'px;height:'+uk+'px;display:flex;flex:none"></span>';continue;}
-  h+='<button type="button" id="gb-item-'+id+'" class="gb-masuk'+(pudar?" gb-pudar":"")+'" '+(gb.jenis==="hilang"&&sisi==="kiri"?'onpointerdown="gbGeserMulai(event,\''+id+'\',this)" ':'')+'onclick="gbTap(\''+id+'\',this)" style="animation-delay:'+(((geser||0)+i)*0.16)+'s;position:relative;border:2px solid #f8bbd0;background:#ffe0ec;border-radius:50%;width:'+uk+'px;height:'+uk+'px;font-size:'+Math.round(uk*0.58)+'px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:'+BALITA_FONT+';flex:none;touch-action:none">'
-  +gb.benda+'<span class="gb-nomor" style="position:absolute;top:-7px;right:-7px;width:28px;height:28px;border-radius:50%;background:#ffd166;border:2px solid #fff;color:#3b3b5c;font-size:16px;font-weight:800;display:'+(nomor?"flex":"none")+';align-items:center;justify-content:center;line-height:1">'+(nomor||"")+'</span></button>';}
+  h+='<button type="button" id="gb-item-'+id+'" class="'+((gb.jenis==="hilang"&&gb.mode==="tes"&&gb.pindah>0)?"":"gb-masuk")+(pudar?" gb-pudar":"")+'" '+(gb.jenis==="hilang"&&sisi==="kiri"?'onpointerdown="gbGeserMulai(event,\''+id+'\',this)" ':'')+'onclick="gbTap(\''+id+'\',this)" style="animation-delay:'+(((geser||0)+i)*0.16)+'s;position:relative;border:2px solid ' +((nomor&&!gb.bantuan)?'#8fd0a8':'#f8bbd0')+';background:'+((nomor&&!gb.bantuan)?'#d9f2e2':'#ffe0ec')+';border-radius:50%;width:'+uk+'px;height:'+uk+'px;font-size:'+Math.round(uk*0.58)+'px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:'+BALITA_FONT+';flex:none;touch-action:none">'
+  +gb.benda+'<span class="gb-nomor" style="position:absolute;top:-7px;right:-7px;width:28px;height:28px;border-radius:50%;background:'+((nomor&&!gb.bantuan)?'#9fe3bb':'#ffd166')+';border:2px solid #fff;color:#3b3b5c;font-size:16px;font-weight:800;display:'+(nomor?"flex":"none")+';align-items:center;justify-content:center;line-height:1">'+(nomor?(gb.bantuan?nomor:'✓'):"")+'</span></button>';}
  return h+'</div></div>';}
 function gbToggle(pilihan,aktif,aksi){
  var h='<div style="display:flex;background:rgba(255,255,255,.92);border-radius:999px;padding:5px;box-shadow:0 3px 10px rgba(61,52,40,.10)">';
@@ -442,6 +445,7 @@ function gbGambar(){
  +'<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:6px">'
  +gbToggle([["materi","Materi"],["tes","Tes"]],gb.mode,"gbSetMode")
  +gbToggle([[5,"Sampai 5"],[10,"Sampai 10"]],gb.level,"gbSetLevel")
+ +gbToggle([[1,"🔢 Bantuan"],[0,"🙈 Mandiri"]],gb.bantuan,"gbSetBantuan")
  +'</div>'
  +'<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(6px,2vw,22px);align-items:stretch;margin-top:8px">'
  +gbKotak("kiri",gb.a,0)
@@ -451,18 +455,19 @@ function gbGambar(){
  +'<div id="gb-persamaan" class="gb-persamaan-sembunyi" style="display:'+(gb.mode==="tes"?"none":"block")+';text-align:center;margin-top:clamp(10px,2.2vh,24px)">'
  +'<span style="display:inline-block;background:#fff8ec;border:3px solid #a9c8f5;border-radius:26px;padding:6px clamp(22px,5vw,48px);font-size:clamp(34px,7.5vh,64px);font-weight:800;color:#3b3b5c;line-height:1.2">'
  +gb.a+' <span style="color:#f06292">'+(gb.jenis==="hilang"?"−":"+")+'</span> '+gb.b+' <span style="color:#f06292">=</span> <span id="gb-hasil" style="color:#f06292">?</span></span></div>';
- if(gb.mode==="tes"&&(gb.jenis!=="hilang"||gb.pindah>=gb.b)){
+ if(gb.mode==="tes"&&(gb.jenis!=="hilang"||(gb.pindah>=gb.b&&gb.pilihanTampil))){
   h+='<div id="gb-pilihan" style="display:flex;justify-content:center;gap:clamp(10px,3vw,26px);margin-top:clamp(10px,2.2vh,22px)">';
   gb.pilihan.forEach(function(n){
    h+='<button type="button" onclick="gbPilihJawaban('+n+',this)" style="border:3px solid #fff;background:#fff;border-radius:24px;min-width:clamp(96px,18vw,140px);padding:10px 8px;font-size:clamp(36px,7.5vh,56px);font-weight:800;color:#3b3b5c;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 5px 14px rgba(61,52,40,.13);line-height:1.15">'+n+'</button>';});
   h+='</div>';}
  h+='<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:clamp(12px,2.6vh,26px);padding-bottom:14px">'
  +'<button type="button" onclick="gbUcapSoal()" style="border:0;background:#fff;border-radius:999px;padding:14px clamp(20px,4vw,34px);font-size:19px;white-space:nowrap;font-weight:800;color:#3b3b5c;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 4px 12px rgba(61,52,40,.13)">🔊 Ulangi Suara</button>'
- +'<button type="button" id="gb-berikutnya" onclick="gbSoalBaru()" style="display:'+(gb.mode==="tes"?"none":"inline-block")+';border:3px solid #fff;background:#f48fb1;border-radius:999px;padding:14px clamp(20px,4vw,38px);font-size:19px;white-space:nowrap;font-weight:800;color:#fff;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 6px 18px rgba(244,143,177,.45)">Berikutnya →</button>'
+ +'<button type="button" id="gb-berikutnya" onclick="gbSoalBaru()" style="display:'+((gb.mode==="tes"||(gb.jenis==="hilang"&&!gb.selesai))?"none":"inline-block")+';border:3px solid #fff;background:#f48fb1;border-radius:999px;padding:14px clamp(20px,4vw,38px);font-size:19px;white-space:nowrap;font-weight:800;color:#fff;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 6px 18px rgba(244,143,177,.45)">Berikutnya →</button>'
  +'</div></div>';
  balitaLayar(h);}
 function gbSetMode(m){if(gb.mode===m)return;gb.mode=m;gbSoalBaru();}
 function gbSetLevel(l){l=parseInt(l);if(gb.level===l)return;gb.level=l;gbSoalBaru();}
+function gbSetBantuan(x){x=parseInt(x);if(gb.bantuan===x)return;gb.bantuan=x;gbSoalBaru();}
 function gbBounce(id,kecil){var e=el(id);if(!e)return;var k=kecil?"gb-bounce-kecil":"gb-bounce";
  e.classList.remove("gb-bounce");e.classList.remove("gb-bounce-kecil");void e.offsetWidth;e.classList.add(k);}
 function gbUcapSoal(){if(!el("gb-kiri"))return;var token=++gb.token,hilang=gb.jenis==="hilang";
@@ -517,25 +522,49 @@ function gbGeserMulai(e,id,btn){
   if(slot){var sr=slot.getBoundingClientRect();
    kena=ev.clientX>sr.left-40&&ev.clientX<sr.right+40&&ev.clientY>sr.top-40&&ev.clientY<sr.bottom+40;}
   if(kena){gb.sudahPindah[id]=true;gb.pindah++;gbPopSuara();gbGambar();
-   if(gb.pindah>=gb.b){setTimeout(function(){
-     if(gb.mode==="tes"){balitaUcap(GB_ANGKA[gb.a]+" kurang "+GB_ANGKA[gb.b]+", sisa berapa?",null,"id",null,0.85);}
-     else gbSelesaiBenar();},350);}
-   else balitaUcap(GB_ANGKA[gb.pindah],null,"id",null,0.85);
+   if(gb.pindah>=gb.b){
+     if(gb.mode==="tes"){var tk=gb.token,sudahTampil=false;
+      var tampilPilihan=function(){if(sudahTampil||tk!==gb.token||!el("gb-kiri"))return;sudahTampil=true;gb.pilihanTampil=true;gbGambar();
+       setTimeout(function(){if(tk===gb.token&&el("gb-kiri"))balitaUcap(GB_ANGKA[gb.a]+" kurang "+GB_ANGKA[gb.b]+", sisa berapa?",null,"id",null,0.85);},200);};
+      if(gb.bantuan){balitaUcap(GB_ANGKA[gb.pindah],function(){setTimeout(tampilPilihan,250);},"id",null,0.85);setTimeout(tampilPilihan,2200);}
+      else setTimeout(tampilPilihan,350);}
+     else{var tk2=gb.token,sudahAjak=false;
+      var ajakTap=function(){if(sudahAjak||tk2!==gb.token||!el("gb-kiri"))return;sudahAjak=true;
+       balitaUcap("tap yang sisa, hitung yuk!",null,"id",null,0.85);};
+      if(gb.bantuan){balitaUcap(GB_ANGKA[gb.pindah],function(){setTimeout(ajakTap,200);},"id",null,0.85);setTimeout(ajakTap,2200);}
+      else setTimeout(ajakTap,350);}}
+   else if(gb.bantuan)balitaUcap(GB_ANGKA[gb.pindah],null,"id",null,0.85);
   }else if(el("gb-item-"+id))el("gb-item-"+id).style.visibility="";};
  document.addEventListener("pointermove",gerak);document.addEventListener("pointerup",lepas);document.addEventListener("pointercancel",lepas);}
 function gbPopSuara(){if(typeof suaraAktif!=="undefined"&&!suaraAktif)return;
  try{nadaSuara(660,0,0.12,0.16,0.2);nadaSuara(990,0.06,0.14,0.14,0.2);}catch(e){}}
 function gbTap(id,btn){var token=++gb.token;
- if(gb.jenis==="hilang"){btn.classList.remove("gb-wobble");void btn.offsetWidth;btn.classList.add("gb-wobble");return;}
+ if(gb.jenis==="hilang"){
+  if(gb.pindah>=gb.b&&id.indexOf("kiri")===0&&!gb.selesai){
+   if(!gb.bantuan&&gb.terhitung[id])return;
+   var nomorSisa=gb.terhitung[id];
+   if(!nomorSisa){gb.jumlahHitung++;nomorSisa=gb.jumlahHitung;gb.terhitung[id]=nomorSisa;
+    var badgeSisa=btn.querySelector(".gb-nomor");
+    if(badgeSisa){badgeSisa.textContent=gb.bantuan?nomorSisa:"✓";badgeSisa.style.display="flex";badgeSisa.classList.remove("gb-pop");void badgeSisa.offsetWidth;badgeSisa.classList.add("gb-pop");}}
+   if(gb.bantuan)balitaUcap(GB_ANGKA[nomorSisa],null,"id",null,0.85);
+   else{btn.style.background="#d9f2e2";btn.style.borderColor="#8fd0a8";
+    var cekSisa=btn.querySelector(".gb-nomor");if(cekSisa){cekSisa.textContent="✓";cekSisa.style.background="#9fe3bb";}}
+   setTimeout(gbPopSuara,180);
+   if(gb.mode==="materi"&&gb.jumlahHitung>=gb.a-gb.b){var tk3=token;
+    setTimeout(function(){if(tk3===gb.token&&el("gb-kiri"))gbSelesaiBenar();},gb.bantuan?1100:650);}}
+  btn.classList.remove("gb-wobble");void btn.offsetWidth;btn.classList.add("gb-wobble");return;}
+ if(!gb.bantuan&&gb.terhitung[id])return;
  var nomor=gb.terhitung[id],baru=false;
  if(!nomor){gb.jumlahHitung++;nomor=gb.jumlahHitung;gb.terhitung[id]=nomor;baru=true;}
  var terakhir=gb.mode==="materi"&&!gb.selesai&&gb.jumlahHitung>=(gb.jenis==="hilang"?gb.a-gb.b:gb.a+gb.b);
  var sudahKeSelesai=false;
  var keSelesai=function(){if(sudahKeSelesai)return;sudahKeSelesai=true;
   setTimeout(function(){if(token===gb.token&&el("gb-kiri"))gbSelesaiBenar();},280);};
- balitaUcap(GB_ANGKA[nomor],terakhir?keSelesai:null,"id",null,0.85);
+ if(gb.bantuan)balitaUcap(GB_ANGKA[nomor],terakhir?keSelesai:null,"id",null,0.85);else if(terakhir)setTimeout(keSelesai,600);
  btn.classList.remove("gb-masuk");btn.classList.remove("gb-wobble");void btn.offsetWidth;btn.classList.add("gb-wobble");
- if(baru){var badge=btn.querySelector(".gb-nomor");
+ if(baru&&!gb.bantuan){btn.style.background="#d9f2e2";btn.style.borderColor="#8fd0a8";
+  var cek=btn.querySelector(".gb-nomor");if(cek){cek.textContent="✓";cek.style.background="#9fe3bb";cek.style.display="flex";cek.classList.remove("gb-pop");void cek.offsetWidth;cek.classList.add("gb-pop");}}
+ if(baru&&gb.bantuan){var badge=btn.querySelector(".gb-nomor");
   if(badge){badge.textContent=nomor;badge.style.display="flex";badge.classList.remove("gb-pop");void badge.offsetWidth;badge.classList.add("gb-pop");}}
  setTimeout(gbPopSuara,180);
  if(terakhir)setTimeout(keSelesai,2400);}
