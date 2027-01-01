@@ -1,10 +1,10 @@
-/* Zona Balita V11 - service worker
-   V11: isi sama persis V10. Berkas disimpan satu-satu (satu gagal tidak menggagalkan semua) dan font Google ikut tersimpan buat offline.
+/* Zona Balita V12.1 - service worker
+   V12.1: isi sama persis V10. Berkas disimpan satu-satu (satu gagal tidak menggagalkan semua) dan font Google ikut tersimpan buat offline.
    V2: rekaman bunyi Belajar Baca dari Supabase disimpan di tablet
    (cache zona-balita-suara-v1, tidak ikut terhapus pas aplikasi update),
    jadi bunyi yang sudah pernah diputar/diketahui pas online tetap
    bunyi pas offline, tidak balik ke suara otomatis. */
-var CACHE = "zona-balita-v11";
+var CACHE = "zona-balita-v12-1";
 var CACHE_SUARA = "zona-balita-suara-v1";
 var BERKAS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
