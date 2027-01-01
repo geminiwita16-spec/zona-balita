@@ -1,9 +1,10 @@
-/* Zona Balita V9 - service worker
+/* Zona Balita V10 - service worker
+   V10: sama persis V9, cuma nama cache naik biar halaman V10 kesimpan bersih.
    V2: rekaman bunyi Belajar Baca dari Supabase disimpan di tablet
    (cache zona-balita-suara-v1, tidak ikut terhapus pas aplikasi update),
    jadi bunyi yang sudah pernah diputar/diketahui pas online tetap
    bunyi pas offline, tidak balik ke suara otomatis. */
-var CACHE = "zona-balita-v9";
+var CACHE = "zona-balita-v10";
 var CACHE_SUARA = "zona-balita-suara-v1";
 var BERKAS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 

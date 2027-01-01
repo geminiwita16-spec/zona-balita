@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<title>Zona Balita — Balita V9</title>
+<title>Zona Balita — Balita V10</title>
 <!-- Balita V1 (28 Desember 2026): aplikasi khusus Zona Balita, dipisah dari Wita's Learning Index-V4.41.
      Isi Zona Balita (Hewan/Benda/Huruf/Angka/Gabung Yuk/Warna, mode kunci + gembok orang tua,
      Atur Kosakata, rekaman bunyi dari Supabase) disalin utuh, tidak diubah.
@@ -21,7 +21,9 @@
      Balita V6: toggle Bantuan/Mandiri, Mandiri tanpa angka+suara bantuan hitung, tap mandiri jadi centang hijau. V6 dikunci.
      Balita V7: Materi Hilang Yuk! kotak persamaan keluar setelah sisa kolom 1 di-tap semua. V7 dikunci.
      Balita V8: area benda dimaksimalkan, tombol 2cm dari bawah, benda diperbesar. V8 dikunci.
-     Balita V9: tambah varian benda mangga dan pisang. -->
+     Balita V9: tambah varian benda mangga dan pisang.
+     Balita V10: khusus offline, isi sama persis V9. Pasangannya sw.js Zona Balita
+     (cache zona-balita-v10, rekaman suara dilayani dari simpanan tablet). -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Fredoka','Baloo 2','Comic Sans MS','Segoe UI',sans-serif;background:linear-gradient(180deg,#d9efff 0,#eaf5ff 340px,#f4faff 100%);color:#3d3428;margin:0;min-height:100dvh}
@@ -96,7 +98,7 @@ body.kunci-balita #balita-gembok{display:flex}
 </head><body>
 <div class="wrap">
 <div id="balita-sambutan"><div class="sambutan-kartu">
-<div class="sambutan-versi">Balita V9</div>
+<div class="sambutan-versi">Balita V10</div>
 <div class="sambutan-beruang">🧸</div>
 <h1 class="sambutan-judul">Zona Balita</h1>
 <div class="sambutan-sub">Hewan · Benda · Huruf · Angka · Berhitung Benda · Warna</div>
