@@ -1,16 +1,16 @@
-/* Zona Balita V10 - service worker
-   V10: sama persis V9, cuma nama cache naik biar halaman V10 kesimpan bersih.
+/* Zona Balita V11 - service worker
+   V11: isi sama persis V10. Berkas disimpan satu-satu (satu gagal tidak menggagalkan semua) dan font Google ikut tersimpan buat offline.
    V2: rekaman bunyi Belajar Baca dari Supabase disimpan di tablet
    (cache zona-balita-suara-v1, tidak ikut terhapus pas aplikasi update),
    jadi bunyi yang sudah pernah diputar/diketahui pas online tetap
    bunyi pas offline, tidak balik ke suara otomatis. */
-var CACHE = "zona-balita-v10";
+var CACHE = "zona-balita-v11";
 var CACHE_SUARA = "zona-balita-suara-v1";
 var BERKAS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function(event) {
   event.waitUntil(
-    caches.open(CACHE).then(function(cache) { return cache.addAll(BERKAS); })
+    caches.open(CACHE).then(function(cache) { return Promise.all(BERKAS.map(function(b){ return cache.add(b).catch(function(){}); })); })
       .then(function() { return self.skipWaiting(); })
   );
 });
@@ -72,6 +72,18 @@ self.addEventListener("fetch", function(event) {
     return;
   }
 
+  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    event.respondWith(caches.open(CACHE).then(function(cache){
+      return cache.match(req).then(function(cached){
+        var jaringan = fetch(req).then(function(res){
+          if (res && (res.ok || res.type === "opaque")) cache.put(req, res.clone());
+          return res;
+        }).catch(function(){ return cached; });
+        return cached || jaringan;
+      });
+    }));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === "navigate") {
