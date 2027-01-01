@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<title>Zona Balita — Balita V12.7</title>
+<title>Zona Balita — Balita V12.11</title>
 <!-- Balita V1 (28 Desember 2026): aplikasi khusus Zona Balita, dipisah dari Wita's Learning Index-V4.41.
      Isi Zona Balita (Hewan/Benda/Huruf/Angka/Gabung Yuk/Warna, mode kunci + gembok orang tua,
      Atur Kosakata, rekaman bunyi dari Supabase) disalin utuh, tidak diubah.
@@ -99,7 +99,7 @@ body.kunci-balita #balita-gembok{display:flex}
 </head><body>
 <div class="wrap">
 <div id="balita-sambutan"><div class="sambutan-kartu">
-<div class="sambutan-versi">Balita V12.7</div>
+<div class="sambutan-versi">Balita V12.11</div>
 <div class="sambutan-beruang">🧸</div>
 <h1 class="sambutan-judul">Zona Balita</h1>
 <div class="sambutan-sub">Hewan · Benda · Huruf · Angka · Berhitung Benda · Warna</div>
@@ -1773,8 +1773,8 @@ function bentukJawab(i,btn){if(bentuk.kunci)return;var b=BENTUK[bentuk.soal.bena
   else balitaUcap("Coba lagi yaa",null,"id");}}
 
 
-/* Balita V12.7: Garis Bilangan (tambah games baru, games lain tidak diubah) */
-var garis={lang:"id",mode:"materi",pos:0,arah:1,skor:0,target:5,kunci:false,token:0};
+/* Balita V12.11: Garis Bilangan (tambah games baru, games lain tidak diubah) */
+var garis={lang:"id",mode:"materi",layar:"materi",pos:0,arah:1,skor:0,majuSkor:0,target:5,kunci:false,token:0,majuToken:0,maju:null,majuMode:"bantu"};
 var GARIS_ID=["nol","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh"];
 var GARIS_EN=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
 function garisMenuBtn(){return '<button type="button" onclick="garisBuka()" style="display:flex;align-items:center;gap:16px;text-align:left;border:3px solid #a9d7f7;border-radius:28px;padding:clamp(9px,1.4vh,20px) 18px;background:#e3f2fd;cursor:pointer;font-family:'+BALITA_FONT+';color:#3d3428">'+
@@ -1795,7 +1795,7 @@ function garisKepala(){var pil='<div style="display:flex;background:#fff;border-
  mode+='</div>';
  return '<style>@keyframes garisGoyang{0%,100%{transform:translate(-50%,0)}25%{transform:translate(-50%,-4px) rotate(-1.5deg)}75%{transform:translate(-50%,-2px) rotate(1.5deg)}}@keyframes garisBintang{0%{transform:translate(-50%,-50%) scale(0) rotate(-24deg);opacity:0}35%{transform:translate(-50%,-50%) scale(1.25) rotate(8deg);opacity:1}55%{transform:translate(-50%,-50%) scale(.92) rotate(-4deg)}75%{transform:translate(-50%,-50%) scale(1.08);opacity:1}100%{transform:translate(-50%,-58%) scale(1);opacity:0}}@keyframes garisJatuh{to{transform:translateY(108vh) rotate(540deg);opacity:.9}}@keyframes garisNaikBalon{to{transform:translateY(-115vh) rotate(16deg);opacity:0}}@keyframes garisAwan{0%,100%{transform:translateX(0)}50%{transform:translateX(22px)}}.garis-awan{animation:garisAwan 7s ease-in-out infinite}.garis-awan-lambat{animation:garisAwan 11s ease-in-out infinite reverse}@keyframes garisDenyut{0%,100%{box-shadow:0 0 0 0 rgba(255,158,196,.55)}50%{box-shadow:0 0 0 9px rgba(255,158,196,0)}}@keyframes garisAsap{0%{transform:translate(0,0) scale(.5);opacity:.95}100%{transform:translate(var(--geser,-46px),-74px) scale(1.7);opacity:0}}@keyframes garisSalah{0%,100%{margin-left:0}25%{margin-left:-8px}75%{margin-left:8px}}.garis-jalan{animation:garisGoyang .3s ease 2}.garis-salah{animation:garisSalah .45s ease}.garis-wrap{max-width:72rem;margin-left:auto;margin-right:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none;background:linear-gradient(180deg,#cdeafd,#eaf7ff 55%,#fff7e8);border-radius:28px;padding:12px clamp(8px,2vw,30px) 16px;margin:-4px}</style>'+
  '<div class="garis-wrap"><div style="display:grid;grid-template-columns:auto 1fr auto;align-items:center">'+
- '<button type="button" onclick="garisKeluar()" style="justify-self:start;border:0;background:none;font-weight:700;font-size:17px;color:#4a3428;cursor:pointer;font-family:'+BALITA_FONT+';padding:2px">← Kembali</button>'+'<span></span>'+pil+'</div>'+
+ '<button type="button" onclick="'+((garis.layar==='antar'||garis.layar==='maju')?'garisKePilih()':'garisKeluar()')+'" style="justify-self:start;border:0;background:none;font-weight:700;font-size:17px;color:#4a3428;cursor:pointer;font-family:'+BALITA_FONT+';padding:2px">← Kembali</button>'+'<span></span>'+pil+'</div>'+
  '<div style="text-align:center;font-size:clamp(30px,4.2vw,46px);font-weight:800;color:#4a3428;line-height:1.15;margin-top:4px">Garis Bilangan 🚂</div>'+mode;}
 function garisKeretaSVG(){var flip=garis.arah>0;
  var badan='<circle cx="34" cy="14" r="8" fill="#ffffff" opacity="0.9"/><circle cx="24" cy="8" r="6" fill="#ffffff" opacity="0.7"/>'+
@@ -1815,7 +1815,7 @@ function garisKeretaSVG(){var flip=garis.arah>0;
  return '<svg viewBox="0 0 170 118" style="width:clamp(78px,24vmin,150px);height:auto;display:block;overflow:visible;filter:drop-shadow(0 6px 6px rgba(74,50,38,.25))">'+
   (flip?'<g transform="translate(170,0) scale(-1,1)">'+badan+'</g>':badan)+
   '<text id="garisKabin" x="'+kabinX+'" y="58" text-anchor="middle" font-size="21" font-weight="700" fill="#4a3226" font-family="'+BALITA_FONT+'">'+garis.pos+'</text></svg>';}
-function garisGambar(){var tes=garis.mode==="tes";
+function garisGambar(){if(garis.layar==="pilih")return garisPilihGambar();if(garis.layar==="maju")return garisMajuGambar();var tes=garis.layar==="antar";
  var judul=tes?(garis.lang==="en"?'Take the train to number <span style="color:#ef7fae">'+GARIS_EN[garis.target]+'</span>!':'Ayo antar kereta ke angka <span style="color:#ef7fae">'+GARIS_ID[garis.target]+'</span>!')
    :(garis.lang==="en"?"Let's ride the train!":"Ayo jalan-jalan naik kereta!");
  var h=garisKepala()+
@@ -1863,7 +1863,7 @@ function garisAsap(){var w=document.getElementById("garisKereta");if(!w)return;
   s.style.cssText="position:absolute;top:-6px;"+(garis.arah>0?"right:6%":"left:6%")+
    ";font-size:"+(20+i*3)+"px;pointer-events:none;z-index:3;--geser:"+(garis.arah>0?-52:52)+"px;animation:garisAsap .95s ease-out forwards";
   w.appendChild(s);setTimeout(function(){s.remove();},1000);},i*110);})(i);}}
-function garisJalan(d){if(garis.kunci)return;var baru=garis.pos+d;if(baru<0||baru>10)return;
+function garisJalan(d){if(garis.layar==="maju")return garisMajuJalan(d);if(garis.kunci)return;var baru=garis.pos+d;if(baru<0||baru>10)return;
  garis.pos=baru;
  if(d!==garis.arah){garis.arah=d;var w=document.getElementById("garisKereta");if(w)w.innerHTML=garisKeretaSVG();}
  var w=document.getElementById("garisKereta");
@@ -1889,7 +1889,7 @@ function garisTesBaru(){garis.kunci=false;garis.pos=0;garis.arah=1;
 function garisSampai(){if(garis.kunci)return;
  if(garis.pos===garis.target){garis.kunci=true;garis.skor++;mainkanSuaraBenar();garisRayakan();
   var el=document.querySelector(".garis-wrap");garisGambar();
-  var tok=garis.token,lanjut=function(){if(garis.mode==="tes")garisTesBaru();};
+  var tok=garis.token,lanjut=function(){if(garis.layar==="antar")garisTesBaru();};
   setTimeout(lanjut,2600);
   garisUcap("Yeay! Betul! Kereta sampai di angka "+GARIS_ID[garis.target]+"!",
    "Yay! Correct! The train made it to number "+GARIS_EN[garis.target]+"!",lanjut);}
@@ -1910,11 +1910,127 @@ function garisRayakan(){var layer=document.createElement("div");
   b.style.cssText="position:absolute;bottom:-60px;left:"+(Math.random()*94)+"%;font-size:"+(36+Math.random()*26)+"px;animation:garisNaikBalon "+(1.9+Math.random())+"s ease-out forwards";
   layer.appendChild(b);}
  document.body.appendChild(layer);setTimeout(function(){layer.remove();},3000);}
-function garisBuka(){balitaBatalTes();garis.lang="id";garis.mode="materi";garis.pos=0;garis.arah=1;garis.skor=0;garis.kunci=false;garisGambar();}
+/* Ruang Tes: layar pilih + tes Maju Berapa (Antar Kereta tidak diubah) */
+function garisPilihGambar(){
+ var en=garis.lang==="en";
+ var kartu=function(klik,bg,ikon,judul,ket){return '<button type="button" onclick="'+klik+'" style="flex:1;min-width:240px;border:4px solid #fff;border-radius:34px;background:'+bg+';padding:clamp(18px,4vh,36px) 18px;cursor:pointer;font-family:'+BALITA_FONT+';color:#4a3428;box-shadow:0 6px 16px rgba(90,140,190,.16)"><div style="font-size:clamp(48px,9vmin,84px);line-height:1.1">'+ikon+'</div><div style="font-size:clamp(26px,4.6vmin,40px);font-weight:800;margin-top:6px">'+judul+'</div><div style="font-size:clamp(15px,2.4vmin,20px);font-weight:700;color:#7a6a58;margin-top:6px">'+ket+'</div></button>';};
+ var h=garisKepala()+
+ '<div style="text-align:center;font-size:clamp(24px,4.6vw,38px);font-weight:800;color:#4a3428;margin-top:14px">'+(en?"Pick a quiz!":"Pilih tesnya yuk!")+'</div>'+
+ '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;padding:0 clamp(2px,3vw,40px)">'+
+ kartu("garisMasukAntar()","#dff6e6","🚉",en?"Drive the Train":"Antar Kereta",en?"Drive the train to the target number":"Antar kereta ke angka tujuan")+
+ kartu("garisMasukMaju()","#ffe3ee","👣",en?"How Many Steps?":"Maju Berapa?",en?"Forward or back, what number will you reach?":"Kereta maju atau mundur, sampai di angka berapa?")+
+ '</div></div>';
+ balitaLayar(h);}
+function garisMajuUcap(id,en,selesai){var tok=++garis.majuToken,sudah=false;
+ var jalan=function(){if(sudah||tok!==garis.majuToken)return;sudah=true;if(selesai)selesai();};
+ setTimeout(jalan,garis.lang==="bi"?16000:10000);
+ if(garis.lang==="en")balitaUcap(en,jalan,"en");
+ else if(garis.lang==="bi")balitaUcap(id,function(){if(tok===garis.majuToken)balitaUcap(en,jalan,"en");},"id");
+ else balitaUcap(id,jalan,"id");}
+function garisMajuBaru(){var awal,langkah,arah,tries=0;
+ do{awal=Math.floor(Math.random()*7);langkah=1+Math.floor(Math.random()*4);arah=Math.random()<.5?1:-1;tries++;}
+ while((awal+arah*langkah<0||awal+arah*langkah>10)&&tries<60);
+ if(awal+arah*langkah<0||awal+arah*langkah>10){arah=1;if(awal+langkah>10)awal=10-langkah;}
+ garis.pos=awal;garis.arah=1;garis.kunci=false;
+ garis.maju={awal:awal,langkah:langkah,arah:arah,sudah:0,fase:"soal",pilihan:[],salah:{},siap:false};
+ garisGambar();garisMajuUcapSoal();}
+function garisMajuSoalTeks(){var m=garis.maju;
+ return {id:"Kereta di angka "+GARIS_ID[m.awal]+". Ayo "+(m.arah>0?"maju":"mundur")+" "+GARIS_ID[m.langkah]+" langkah. Kamu akan sampai di angka berapa?",
+ en:"The train is at number "+GARIS_EN[m.awal]+". "+(m.arah>0?"Go forward":"Go back")+" "+GARIS_EN[m.langkah]+(m.langkah===1?" step":" steps")+". What number will you reach?"};}
+function garisMajuUcapSoal(){var m=garis.maju;if(!m)return;if(m.fase==="kartu"||m.fase==="benar")return;m.fase=m.sudah>0?"jalan":"soal";m.siap=false;
+ var b=document.getElementById("garisMajuBtn");if(b)b.style.visibility="hidden";
+ var s=garisMajuSoalTeks();
+ garisMajuUcap(s.id,s.en,function(){if(garis.maju)garis.maju.siap=true;var b2=document.getElementById("garisMajuBtn");if(b2&&garis.maju&&garis.maju.fase!=="kartu"&&garis.maju.fase!=="benar"){b2.style.visibility="visible";b2.classList.add("garis-muncul");}});}
+function garisMajuPanel(){
+ var h='<div style="position:relative;border:4px solid #fff;border-radius:34px;overflow:hidden;background:linear-gradient(180deg,#dff3ff 0 68%,#cdeed3 68% 100%);height:min(52vh,430px);margin-top:8px;box-shadow:0 5px 16px rgba(90,140,190,.13)">'+
+  '<div style="position:absolute;left:-6%;right:-6%;bottom:-16%;height:38%;background:#cdeed3;border-radius:50% 50% 0 0"></div>'+'<span style="position:absolute;left:3%;top:8%;font-size:clamp(30px,5vw,46px)">☀️</span>'+
+  '<span style="position:absolute;left:30%;top:12%;font-size:clamp(22px,4vw,36px);opacity:.9" class="garis-awan">☁️</span>'+
+  '<span style="position:absolute;right:16%;top:16%;font-size:clamp(18px,3vw,28px);opacity:.8" class="garis-awan-lambat">☁️</span>'+
+  '<span style="position:absolute;left:2.6%;bottom:23%;font-size:clamp(30px,4.6vw,48px)">🏠</span>'+'<span style="position:absolute;right:4.5%;bottom:27%;font-size:clamp(24px,4vw,38px)">🏁</span>'+
+  '<div id="garisKereta" style="position:absolute;bottom:23%;left:'+(6+garis.pos*8.8)+'%;transform:translateX(-50%);transition:left .6s ease;z-index:2">'+garisKeretaSVG()+'</div>'+
+  '<div style="position:absolute;left:4%;right:4%;bottom:21.5%;height:14px;background:repeating-linear-gradient(90deg,#c9a06c 0 7px,transparent 7px 24px);border-top:4px solid #8a7d68;border-bottom:4px solid #8a7d68"></div>'+
+  '<div style="position:absolute;left:1.5%;right:1.5%;bottom:4.5%;display:grid;grid-template-columns:repeat(11,1fr);justify-items:center">';
+ for(var i=0;i<=10;i++)h+='<button type="button" id="garisAngka'+i+'" onclick="garisMajuKetuk('+i+')" style="width:clamp(26px,7vmin,54px);height:clamp(26px,7vmin,54px);border:3px solid #fff;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,2vw,24px);font-weight:800;transition:all .3s;cursor:pointer;font-family:'+BALITA_FONT+';padding:0">'+i+'</button>';
+ return h+'</div></div>';}
+function garisMajuSegarkanAngka(){var m=garis.maju;if(!m)return;
+ for(var i=0;i<=10;i++){var el=document.getElementById("garisAngka"+i);if(!el)continue;
+  var awalTerisi=m.arah>0?i<=m.awal:i>=m.awal;
+  var langkahKe=m.arah>0?i-m.awal:m.awal-i;
+  var terungkap=langkahKe>=1&&langkahKe<=m.sudah;
+  if(awalTerisi){el.textContent=i;el.style.borderStyle="solid";}
+  else if(terungkap){el.textContent=garis.majuMode==="mandiri"?"✓":i;el.style.borderStyle="solid";
+   if(garis.majuMode==="mandiri"&&i!==garis.pos){el.style.background="#dff6e6";el.style.color="#2e9e5b";}}
+  else{el.textContent="";el.style.background="rgba(255,255,255,.55)";el.style.borderStyle="dashed";el.style.borderColor="#fff";el.style.color="#4a3428";el.style.animation="none";el.style.transform="scale(1)";}}
+ var k=document.getElementById("garisKabin");
+ if(k)k.textContent=garis.majuMode==="mandiri"?m.awal:garis.pos;}
+function garisMajuSetMode(md){if(garis.majuMode===md)return;garis.majuMode=md;garis.majuToken++;try{speechSynthesis.cancel();}catch(e){}garisMajuBaru();}
+function garisMajuKetuk(i){var m=garis.maju;if(!m||!m.siap)return;
+ if(i!==garis.pos+m.arah){var el=document.getElementById("garisAngka"+i);
+  if(el){el.classList.remove("garis-salah");void el.offsetWidth;el.classList.add("garis-salah");}return;}
+ garisMajuJalan(m.arah);}
+function garisMajuGambar(){var m=garis.maju;if(!m)return garisMajuBaru();
+ garis.arah=1;
+ var pil='<div style="display:flex;background:#fff;border-radius:999px;padding:5px;box-shadow:0 3px 12px rgba(90,140,190,.16);width:min(430px,52vw)">';
+ [["id","Indonesia"],["en","English"],["bi","Bilingual"]].forEach(function(p){var on=garis.lang===p[0];
+  pil+='<button type="button" onclick="garisSetLang(\''+p[0]+'\')" style="flex:1;border:0;border-radius:999px;padding:9px 4px;font-size:clamp(14px,2.4vw,18px);font-weight:800;cursor:pointer;font-family:'+BALITA_FONT+';background:'+(on?"#f9c9da":"#fff")+';color:#4a3428">'+p[1]+'</button>';});
+ pil+='</div>';
+ var jejak="";for(var i=0;i<m.langkah;i++)jejak+='<span id="garisJejak'+i+'" style="font-size:clamp(26px,5vmin,42px);opacity:'+(i<m.sudah?"1":".25")+';filter:'+(i<m.sudah?"none":"grayscale(1)")+'">👣</span>';
+ var bawah="";
+ if(m.fase==="kartu"||m.fase==="benar"){
+  var pastel=["#ffe0ec","#d9efff","#fff0bd"];
+  bawah='<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:12px;min-height:clamp(96px,18vmin,140px)"><span></span><span style="display:flex;gap:14px">';
+  m.pilihan.forEach(function(n,idx){var benar=m.fase==="benar"&&n===m.awal+m.arah*m.langkah,salah=m.salah[n];
+   bawah+='<button type="button" '+(salah||m.fase==="benar"?"disabled ":"")+'onclick="garisMajuPilih('+n+')" style="border:4px solid #fff;border-radius:24px;width:clamp(72px,13vmin,100px);height:clamp(96px,18vmin,140px);font-size:clamp(32px,6vmin,48px);font-weight:800;cursor:pointer;font-family:'+BALITA_FONT+';color:#4a3428;background:'+(benar?"#a9e6bb":pastel[idx%3])+';box-shadow:0 5px 0 rgba(90,140,190,.25);opacity:'+(salah?".3":"1")+'">'+n+'</button>';});
+  bawah+='</span><span style="display:flex;justify-content:flex-start;padding-left:14px"><button id="garisMajuLanjut" type="button" onclick="garisMajuBaru()" style="visibility:hidden;border:0;border-radius:999px;padding:14px 18px;font-size:clamp(17px,2.6vw,23px);font-weight:800;cursor:pointer;font-family:'+BALITA_FONT+';background:#ffd94d;color:#4a3428;box-shadow:0 5px 0 rgba(210,170,40,.5)">Selanjutnya ▶</button></span></div>';
+ }else{
+  bawah='<div style="margin-top:12px;min-height:clamp(96px,18vmin,140px)"></div>';
+ }
+ var h='<style>@keyframes garisGoyang{0%,100%{transform:translate(-50%,0)}25%{transform:translate(-50%,-4px) rotate(-1.5deg)}75%{transform:translate(-50%,-2px) rotate(1.5deg)}}.garis-jalan{animation:garisGoyang .3s ease 2}@keyframes garisAwan{0%,100%{transform:translateX(0)}50%{transform:translateX(22px)}}.garis-awan{animation:garisAwan 7s ease-in-out infinite}.garis-awan-lambat{animation:garisAwan 11s ease-in-out infinite reverse}@keyframes garisDenyut{0%,100%{box-shadow:0 0 0 0 rgba(255,158,196,.55)}50%{box-shadow:0 0 0 9px rgba(255,158,196,0)}}@keyframes garisAsap{0%{transform:translate(0,0) scale(.5);opacity:.95}100%{transform:translate(var(--geser,-46px),-74px) scale(1.7);opacity:0}}.garis-wrap{max-width:72rem;margin-left:auto;margin-right:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none;background:linear-gradient(180deg,#cdeafd,#eaf7ff 55%,#fff7e8);border-radius:28px;padding:12px clamp(8px,2vw,30px) 16px;margin:-4px}@keyframes garisBintang{0%{transform:translate(-50%,-50%) scale(0) rotate(-24deg);opacity:0}35%{transform:translate(-50%,-50%) scale(1.25) rotate(8deg);opacity:1}55%{transform:translate(-50%,-50%) scale(.92) rotate(-4deg)}75%{transform:translate(-50%,-50%) scale(1.08);opacity:1}100%{transform:translate(-50%,-58%) scale(1);opacity:0}}@keyframes garisJatuh{to{transform:translateY(108vh) rotate(540deg);opacity:.9}}@keyframes garisNaikBalon{to{transform:translateY(-115vh) rotate(16deg);opacity:0}}@keyframes garisMuncul{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}.garis-muncul{animation:garisMuncul .45s ease}</style>'+
+ '<div class="garis-wrap"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'+
+ '<button type="button" onclick="garisKePilih()" style="border:0;background:none;font-weight:700;font-size:17px;color:#4a3428;cursor:pointer;font-family:'+BALITA_FONT+';padding:2px;white-space:nowrap">← Kembali</button>'+
+ '<div style="display:flex;align-items:center;gap:10px">'+pil+'<span style="background:#fff;border-radius:999px;padding:8px 16px;font-size:19px;font-weight:800;color:#4a3428;box-shadow:0 3px 10px rgba(90,140,190,.15);white-space:nowrap">⭐ '+garis.majuSkor+'</span></div></div>'+
+ '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px;min-height:46px;flex-wrap:wrap">'+
+ '<span style="display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 3px 10px rgba(90,140,190,.15)">'+[["bantu","🤲 Bantu"],["mandiri","💪 Mandiri"]].map(function(p){var on=garis.majuMode===p[0];return '<button type="button" onclick="garisMajuSetMode(\''+p[0]+'\')" style="border:0;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;cursor:pointer;font-family:'+BALITA_FONT+';background:'+(on?"#b9ecc9":"#fff")+';color:#4a3428">'+p[1]+'</button>';}).join("")+'</span>'+
+ '<button type="button" onclick="garisMajuUcapSoal()" style="border:0;background:#fff;border-radius:999px;padding:8px 20px;font-size:15px;font-weight:800;color:#4a3428;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 3px 10px rgba(90,140,190,.15)">🔊 Ulangi Suara</button>'+
+ '<span style="display:flex;gap:4px">'+jejak+'</span></div>'+
+ garisMajuPanel()+bawah+'</div>';
+ balitaLayar(h);garisSegarkan();garisMajuSegarkanAngka();}
+function garisMajuJalan(d){var m=garis.maju;if(!m||d!==m.arah||m.sudah>=m.langkah||m.fase==="kartu"||m.fase==="benar")return;
+ var b=null;
+ m.sudah++;m.fase="jalan";garis.pos+=d;garis.arah=1;
+ var w=document.getElementById("garisKereta");
+ if(w){w.style.left=(6+garis.pos*8.8)+"%";w.classList.remove("garis-jalan");void w.offsetWidth;w.classList.add("garis-jalan");}
+ var j=document.getElementById("garisJejak"+(m.sudah-1));if(j){j.style.opacity="1";j.style.filter="none";}
+ garisSegarkan();garisMajuSegarkanAngka();garisTut();garisAsap();
+ var hitungId=["Satu","Dua","Tiga","Empat"][m.sudah-1]+" langkah!";
+ var hitungEn=["One","Two","Three","Four"][m.sudah-1]+(m.sudah===1?" step!":" steps!");
+ if(m.sudah>=m.langkah){if(b)b.style.visibility="hidden";
+  garisMajuUcap(hitungId,hitungEn,function(){garisMajuKartu();});}
+ else garisMajuUcap(hitungId,hitungEn);}
+function garisMajuKartu(){var m=garis.maju;m.fase="kartu";
+ var jawab=m.awal+m.arah*m.langkah,pil=[jawab];
+ [jawab-1,jawab+1,jawab-2,jawab+2].forEach(function(n){if(pil.length<3&&n>=0&&n<=10&&pil.indexOf(n)<0)pil.push(n);});
+ pil.sort(function(){return Math.random()-.5;});m.pilihan=pil;
+ garisMajuGambar();
+ garisMajuUcap("Sampai di angka berapa? Pilih kartunya yuk!","What number did you reach? Pick a card!");}
+function garisMajuPilih(n){var m=garis.maju;if(!m||m.fase!=="kartu"||m.salah[n])return;
+ var jawab=m.awal+m.arah*m.langkah;
+ if(n!==jawab){m.salah[n]=true;garisMajuGambar();
+  garisMajuUcap("Salah, coba kartu yang lain yaa","Not that one, try another card");return;}
+ m.fase="benar";garis.majuSkor++;mainkanSuaraBenar();garisRayakan();garisMajuGambar();
+ var id="Benar! Dari "+GARIS_ID[m.awal]+" "+(m.arah>0?"maju":"mundur")+" "+GARIS_ID[m.langkah]+" langkah menjadi "+GARIS_ID[jawab]+". Sama artinya dengan "+GARIS_ID[m.awal]+(m.arah>0?" ditambah ":" dikurang ")+GARIS_ID[m.langkah]+" sama dengan "+GARIS_ID[jawab]+"!";
+ var en="Correct! From "+GARIS_EN[m.awal]+", "+(m.arah>0?"forward":"back")+" "+GARIS_EN[m.langkah]+(m.langkah===1?" step":" steps")+", you reach "+GARIS_EN[jawab]+". That means "+GARIS_EN[m.awal]+(m.arah>0?" plus ":" minus ")+GARIS_EN[m.langkah]+" equals "+GARIS_EN[jawab]+"!";
+ garisMajuUcap(id,en,function(){var b=document.getElementById("garisMajuLanjut");
+  if(b){b.style.visibility="visible";b.classList.add("garis-muncul");}});}
+
+function garisBuka(){balitaBatalTes();garis.lang="id";garis.mode="materi";garis.layar="materi";garis.majuSkor=0;garis.pos=0;garis.arah=1;garis.skor=0;garis.kunci=false;garisGambar();}
 function garisKeluar(){garis.token++;try{speechSynthesis.cancel();}catch(e){}balitaMenu();}
-function garisSetLang(l){garis.lang=l;garis.token++;garisGambar();if(garis.mode==="tes")garisUcapSoal();}
-function garisSetMode(m){garis.mode=m;garis.token++;garis.pos=0;garis.arah=1;garis.kunci=false;
- if(m==="tes")garisTesBaru();else garisGambar();}
+function garisSetLang(l){garis.lang=l;garis.token++;garis.majuToken++;try{speechSynthesis.cancel();}catch(e){}garisGambar();if(garis.layar==="antar")garisUcapSoal();else if(garis.layar==="maju"&&garis.maju&&(garis.maju.fase==="soal"||garis.maju.fase==="jalan"))garisMajuUcapSoal();}
+function garisSetMode(m){garis.mode=m;garis.token++;garis.majuToken++;try{speechSynthesis.cancel();}catch(e){}garis.pos=0;garis.arah=1;garis.kunci=false;
+ garis.layar=(m==="tes"?"pilih":"materi");garisGambar();}
+function garisKePilih(){garis.token++;garis.majuToken++;try{speechSynthesis.cancel();}catch(e){}garis.mode="tes";garis.layar="pilih";garis.kunci=false;garisGambar();}
+function garisMasukAntar(){garis.mode="tes";garis.layar="antar";garisTesBaru();}
+function garisMasukMaju(){garis.mode="tes";garis.layar="maju";garisMajuBaru();}
 
 /* Balita V1: pintu masuk aplikasi khusus */
 function mulaiBalitaKhusus(){hide("balita-sambutan");bukaZonaBalita();}
