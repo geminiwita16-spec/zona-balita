@@ -1,10 +1,11 @@
-/* Zona Balita V12.15 - service worker
+/* Zona Balita V12.22 - service worker
+   V12.22: model huruf Tebalkan Yuk! seperti gambar, skala dan 9 animasi.
    V12.15: isi sama persis V10. Berkas disimpan satu-satu (satu gagal tidak menggagalkan semua) dan font Google ikut tersimpan buat offline.
    V2: rekaman bunyi Belajar Baca dari Supabase disimpan di tablet
    (cache zona-balita-suara-v1, tidak ikut terhapus pas aplikasi update),
    jadi bunyi yang sudah pernah diputar/diketahui pas online tetap
    bunyi pas offline, tidak balik ke suara otomatis. */
-var CACHE = "zona-balita-v12-15";
+var CACHE = "zona-balita-v12-22";
 var CACHE_SUARA = "zona-balita-suara-v1";
 var BERKAS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
