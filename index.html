@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<title>Zona Balita — Balita V12.24</title>
+<title>Zona Balita — Balita V3.3</title>
 <!-- Balita V1 (28 Desember 2026): aplikasi khusus Zona Balita, dipisah dari Wita's Learning Index-V4.41.
      Isi Zona Balita (Hewan/Benda/Huruf/Angka/Gabung Yuk/Warna, mode kunci + gembok orang tua,
      Atur Kosakata, rekaman bunyi dari Supabase) disalin utuh, tidak diubah.
@@ -15,7 +15,7 @@
      Balita V2: rekaman bunyi yang sudah diketahui/diputar pas online disimpan di tablet
      (file suara di Cache Storage, peta bunyi di localStorage), jadi pas offline tetap
      pakai rekaman, bukan balik ke suara otomatis.
-     Balita V3: Berhitung Benda jadi Main Yuk! (Gabung Yuk! + Hilang Yuk! pengurangan). Menu/fitur lain tidak diubah. V3 dikunci (drag mulus).
+     Balita V3.3: Berhitung Benda jadi Main Yuk! (Gabung Yuk! + Hilang Yuk! pengurangan). Menu/fitur lain tidak diubah. V3.3 (drag mulus).
      Balita V4: judul+toggle dipepetkan ke atas, lingkaran kuning diperkecil, area gambar naik, pilihan Tes anti-undefined. Drag tidak diubah. V4 dikunci.
      Balita V5: Tes Hilang Yuk! geser tanpa efek membal; setelah dipindah, tap sisa kolom 1 keluar angka hitungan. V5 dikunci.
      Balita V6: toggle Bantuan/Mandiri, Mandiri tanpa angka+suara bantuan hitung, tap mandiri jadi centang hijau. V6 dikunci.
@@ -99,7 +99,7 @@ body.kunci-balita #balita-gembok{display:flex}
 </head><body>
 <div class="wrap">
 <div id="balita-sambutan"><div class="sambutan-kartu">
-<div class="sambutan-versi">Balita V12.24</div>
+<div class="sambutan-versi">Balita V3.3</div>
 <div class="sambutan-beruang">🧸</div>
 <h1 class="sambutan-judul">Zona Balita</h1>
 <div class="sambutan-sub">Hewan · Benda · Huruf · Angka · Berhitung Benda · Warna</div>
@@ -121,7 +121,7 @@ function nadaSuara(freq, t0, dur, vol, bright){ try{ var c=ctxSuara(); if(!c) re
 function mainkanSuaraBenar(){ if(!suaraAktif) return; [1046,1318,1568,2093].forEach(function(f,i){ nadaSuara(f, i*0.09, 0.35, 0.18, 0.12); }); }
 function mainkanSuaraSalah(){ if(!suaraAktif) return; try{ var c=ctxSuara(); if(!c) return; var t=c.currentTime; var o=c.createOscillator(), o2=c.createOscillator(), g=c.createGain(), g2=c.createGain(); o.type='sine'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(140, t+0.55); o2.type='sine'; o2.frequency.setValueAtTime(600, t); o2.frequency.exponentialRampToValueAtTime(280, t+0.55); g2.gain.value=0.3; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t+0.03); g.gain.exponentialRampToValueAtTime(0.0001, t+0.55); o.connect(g); o2.connect(g2); g2.connect(g); g.connect(c.destination); o.start(t); o2.start(t); o.stop(t+0.6); o2.stop(t+0.6); }catch(e){} }
 function mainkanSuaraJawaban(benar){ if(benar) mainkanSuaraBenar(); else mainkanSuaraSalah(); }
-/* V3.14 ZONA BALITA + ATUR KOSAKATA - pisah bahasa Indonesia / English */
+/* V3.34 ZONA BALITA + ATUR KOSAKATA - pisah bahasa Indonesia / English */
 var balita={nama:"",lang:"id",kat:"hewan",mode:"materi",soal:null,hurufBesar:true,kunci:false,atur:false,jumlah:null,tesToken:0};
 var BALITA_DATA={
  hewan:{warna:"#a7dcb5",bg:"#dff3e4",ikon:"🐾",judul:{id:"Kenalan Hewan",en:"Meet the Animals"},items:[
@@ -318,7 +318,7 @@ function balitaPanelAtur(){var en=false,pilih=balitaMuatPilih();
 
 var BALITA_ZONA={
  angka:{judul:"Zona Angka",ikon:"🔢",bg:"#e0eefb",tepi:"#9cc8ee",sub:"1 2 3 · berhitung · kereta",items:["angka","gabung","garis"]},
- huruf:{judul:"Zona Huruf & Baca",ikon:"📖",bg:"#fde3ee",tepi:"#f3a8c6",sub:"A I U E O · tebalkan · ba bi bu",items:["huruf","tebal","baca"]},
+ huruf:{judul:"Zona Huruf & Baca",ikon:"📖",bg:"#fde3ee",tepi:"#f3a8c6",sub:"A I U E O · tebalkan · ba bi bu · dengar",items:["huruf","tebal","baca","dengar"]},
  kosa:{judul:"Kosa Kata",ikon:"🐾",bg:"#dff3e4",tepi:"#a7dcb5",sub:"hewan · benda di sekitarku",items:["hewan","benda"]},
  bentukwarna:{judul:"Zona Bentuk & Warna",ikon:"🌈",bg:"#fdf0c3",tepi:"#f2d06b",sub:"bentuk · warna",items:["bentuk","warna"]}};
 function balitaItemBtn(k){
@@ -328,6 +328,10 @@ function balitaItemBtn(k){
   +'<span style="background:#fff;border-radius:50%;width:clamp(50px,min(9vw,7vh),84px);height:clamp(50px,min(9vw,7vh),84px);display:flex;align-items:center;justify-content:center;font-size:clamp(28px,min(5vw,4vh),42px);flex:none">📖</span>'
   +'<span style="flex:1"><span style="display:block;font-size:clamp(24px,3.4vw,32px);font-weight:800">Belajar Baca</span><span style="display:block;font-size:16px;font-weight:700;color:#7a6f61">ba bi bu · baca</span></span>'
   +'<span style="background:#e0507e;color:#fff;border-radius:50%;width:clamp(42px,min(7vw,5.8vh),62px);height:clamp(42px,min(7vw,5.8vh),62px);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">▶</span></button>';
+ if(k==="dengar")return '<button type="button" onclick="dpMulai()" style="display:flex;align-items:center;gap:16px;text-align:left;border:3px solid #8ec9f2;border-radius:28px;padding:clamp(9px,1.4vh,20px) 18px;background:linear-gradient(135deg,#d9eefb,#fde3ee);cursor:pointer;font-family:'+BALITA_FONT+';color:#3d3428">'
+  +'<span style="background:#fff;border-radius:50%;width:clamp(50px,min(9vw,7vh),84px);height:clamp(50px,min(9vw,7vh),84px);display:flex;align-items:center;justify-content:center;font-size:clamp(28px,min(5vw,4vh),42px);flex:none">👂</span>'
+  +'<span style="flex:1"><span style="display:block;font-size:clamp(24px,3.4vw,32px);font-weight:800">Dengar &amp; Pilih Suku</span><span style="display:block;font-size:16px;font-weight:700;color:#7a6f61">dengar ba · pilih ba</span></span>'
+  +'<span style="background:#2f7fc4;color:#fff;border-radius:50%;width:clamp(42px,min(7vw,5.8vh),62px);height:clamp(42px,min(7vw,5.8vh),62px);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">▶</span></button>';
  var c=BALITA_DATA[k];
  return '<button type="button" onclick="balitaPilihKat(\''+k+'\')" style="display:flex;align-items:center;gap:16px;text-align:left;border:3px solid '+c.warna+';border-radius:28px;padding:clamp(9px,1.4vh,20px) 18px;background:'+c.bg+';cursor:pointer;font-family:'+BALITA_FONT+';color:#3d3428">'
   +'<span style="background:#fff;border-radius:50%;width:clamp(50px,min(9vw,7vh),84px);height:clamp(50px,min(9vw,7vh),84px);display:flex;align-items:center;justify-content:center;font-size:'+(k==="huruf"?"clamp(24px,min(4vw,3.4vh),36px)":k==="angka"?"clamp(20px,min(3.6vw,3vh),32px)":"clamp(30px,min(5vw,4vh),44px)")+';font-weight:800;color:'+(k==="huruf"?"#e0507e":"#2f7fc4")+';flex:none">'+c.ikon+'</span>'
@@ -1602,6 +1606,106 @@ function bacaKataUcap(){if(baca.kataSibuk)return;var kata=BACA_KATA[baca.kata];i
   });
  });}
 
+
+/* ---------- DENGAR & PILIH SUKU ---------- */
+var dp={target:"",pilihan:[],level:1,benarBeruntun:0,bintang:0,sibuk:true,prev:"",mode:"materi",konsonan:"b",besar:false};
+var DP_KONSONAN="bmpkstlnrdgjchwy".split("");
+var DP_VOKAL=["a","i","u","o"];
+var DP_MIRIP=[["b","d","p"],["m","n"],["k","g"],["s","c","j"],["t","d"],["l","r"],["p","b"],["g","j"]];
+function dpAcak(a){return a[Math.floor(Math.random()*a.length)];}
+function dpKocok(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function dpBuatSoal(){
+ var k,v,suku,tries=0;
+ do{k=dpAcak(DP_KONSONAN);v=dpAcak(DP_VOKAL);suku=k+v;tries++;}while(suku===dp.prev&&tries<20);
+ dp.prev=suku;dp.target=suku;
+ var pengecoh=[];
+ if(dp.level===1){ /* beda jauh: konsonan dan vokal dua-duanya beda */
+  while(pengecoh.length<2){var k2=dpAcak(DP_KONSONAN),v2=dpAcak(DP_VOKAL);
+   if(k2!==k&&v2!==v&&pengecoh.indexOf(k2+v2)<0)pengecoh.push(k2+v2);}
+ }else if(dp.level===2){ /* konsonan sama, vokal beda: ba bi bu */
+  pengecoh=dpKocok(DP_VOKAL.filter(function(x){return x!==v;})).slice(0,2).map(function(x){return k+x;});
+ }else{ /* vokal sama, konsonan mirip: ba da pa */
+  var grup=DP_MIRIP.filter(function(g){return g.indexOf(k)>=0;});
+  var calon=grup.length?dpAcak(grup).filter(function(x){return x!==k;}):[];
+  pengecoh=dpKocok(calon).slice(0,2).map(function(x){return x+v;});
+  while(pengecoh.length<2){var k3=dpAcak(DP_KONSONAN);
+   if(k3!==k&&pengecoh.indexOf(k3+v)<0)pengecoh.push(k3+v);}
+ }
+ dp.pilihan=dpKocok([suku].concat(pengecoh));}
+function dpMainkan(suku,selesai){
+ cariSuaraBunyi(suku).then(function(file){
+  if(file)mainkanFileBunyi(file,selesai);
+  else bacaUcapPilihAsli(bacaEjaan(suku)+"!",1.12,selesai);
+ }).catch(function(){bacaUcapPilihAsli(bacaEjaan(suku)+"!",1.12,selesai);});}
+function dpDengarLagi(){if(dp.sibuk)return;dp.sibuk=true;dpMainkan(dp.target,function(){dp.sibuk=false;});}
+function dpMulai(){balitaPanaskanSuara();dp.mode="materi";dp.konsonan="b";dp.level=1;dp.benarBeruntun=0;dp.bintang=0;dp.prev="";dpMateriGambar();}
+function dpSoalBaru(){dpBuatSoal();dp.sibuk=true;dpGambar();
+ setTimeout(function(){dpMainkan(dp.target,function(){dp.sibuk=false;});},350);}
+
+
+function dpSkalaAngka(h){var latar=bacaLatar(h,false,true);
+ latar=latar.replace('<div style="position:relative;overflow:hidden','<div class="dp-latar" style="position:relative;overflow:hidden');
+ return '<style>'
+ +'#siswa-tab-balita .card:has(.dp-latar){background:linear-gradient(180deg,#d9eefb 0%,#fde3ee 55%,#fff3d6 100%)!important}'
+ +'body.kunci-balita .balita-layar:has(>.dp-latar){width:100%;flex:1;min-height:0}'
+ +'body.kunci-balita .balita-layar>div.dp-latar{flex:1;display:flex;flex-direction:column;min-height:0;background:transparent!important;border-radius:0}'
+ +'.dp-latar .baca-isi-dalam{width:min(1180px,100%);margin:0 auto;box-sizing:border-box}'
+ +'</style>'+latar;}
+function dpTabHtml(){
+ var tab=function(mode,label){var on=dp.mode===mode;
+  return '<button type="button" onclick="dpSetMode(\''+mode+'\')" style="border:0;border-radius:999px;padding:9px 22px;font-size:clamp(16px,3vw,20px);font-weight:800;cursor:pointer;font-family:'+BALITA_FONT+';background:'+(on?"#f28bb4":"transparent")+';color:'+(on?"#fff":"#7a6f61")+'">'+label+'</button>';};
+ var huruf=function(besar,label){var on=dp.besar===besar;
+  return '<button type="button" onclick="dpSetBesar('+(besar?"true":"false")+')" style="border:0;border-radius:999px;padding:9px 18px;font-size:clamp(16px,3vw,20px);font-weight:800;cursor:pointer;font-family:'+BALITA_FONT+';background:'+(on?"#8ec9f2":"transparent")+';color:'+(on?"#fff":"#7a6f61")+'">'+label+'</button>';};
+ return '<div style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px">'
+  +'<span style="display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 3px 0 rgba(61,52,40,.08)">'+tab("materi","Materi")+tab("tes","Tes")+'</span>'
+  +'<span style="display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 3px 0 rgba(61,52,40,.08)">'+huruf(false,"aa")+huruf(true,"AA")+'</span></div>';}
+function dpSetMode(mode){if(dp.mode===mode)return;dp.mode=mode;balita.tetapScroll=true;
+ if(mode==="tes"){dp.level=1;dp.benarBeruntun=0;dpSoalBaru();}else dpMateriGambar();}
+function dpSetBesar(besar){dp.besar=besar;balita.tetapScroll=true;
+ if(dp.mode==="tes")dpGambar();else dpMateriGambar();}
+function dpPilihKonsonan(k){dp.konsonan=k;balita.tetapScroll=true;dpMateriGambar();}
+function dpUcapKartu(i,suku){var elx=document.getElementById("dp-materi-"+i);if(elx){elx.style.animation="none";void elx.offsetWidth;elx.style.animation="bacaMembalHasil .45s ease both";}
+ dpMainkan(suku);}
+function dpMateriGambar(){
+ var w=BACA_WARNA[Math.max(0,BACA_KONSONAN.indexOf(dp.konsonan))%BACA_WARNA.length];
+ var tombolK=function(k){var wk=BACA_WARNA[Math.max(0,BACA_KONSONAN.indexOf(k))%BACA_WARNA.length];var on=k===dp.konsonan;
+  return '<button type="button" onclick="dpPilihKonsonan(\''+k+'\')" style="border:3px '+(on?"solid "+wk[2]:"dashed #e3cda3")+';background:'+(on?wk[0]:"#fff6e3")+';color:'+(on?wk[1]:"#c9a86a")+';border-radius:20px;width:clamp(52px,9vw,72px);height:clamp(52px,9vw,72px);font-size:clamp(28px,5vw,40px);font-weight:800;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 4px 0 '+(on?wk[2]:"rgba(61,52,40,.08)")+'">'+(dp.besar?k.toUpperCase():k)+'</button>';};
+ var kartu=function(v,i){var suku=dp.konsonan+v;
+  return '<button type="button" id="dp-materi-'+i+'" onclick="dpUcapKartu('+i+',\''+suku+'\')" style="flex:1;max-width:180px;border:3px solid '+w[2]+';background:'+w[0]+';color:'+w[1]+';border-radius:32px;padding:clamp(20px,4vh,40px) 6px;font-size:clamp(48px,8vw,84px);font-weight:800;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 6px 0 '+w[2]+'">'+(dp.besar?suku.toUpperCase():suku)+'</button>';};
+ var h='<div style="display:flex;align-items:flex-start">'+bacaPanah("balitaMenu()")
+  +'<div style="flex:1;text-align:center">'+bacaJudulWarna("Dengar & Pilih","clamp(32px,7.5vw,48px)")
+  +' <span style="font-size:clamp(28px,6.5vw,42px)">👂</span></div>'
+  +'<span style="width:clamp(44px,8vw,54px)"></span></div>'
+  +dpTabHtml()
+  +'<div style="width:min(980px,100%);flex:1;display:flex;flex-direction:column;justify-content:center;margin:10px auto 0;box-sizing:border-box">'
+  +'<div style="display:flex;justify-content:center;gap:clamp(8px,1.6vw,14px);flex-wrap:wrap">'+DP_KONSONAN.map(tombolK).join("")+'</div>'
+  +'<div style="display:flex;justify-content:center;gap:clamp(10px,1.8vw,18px);margin-top:clamp(20px,4vh,36px)">'
+  +["a","i","u","e","o"].map(kartu).join("")+'</div></div>';
+ balitaLayar(dpSkalaAngka(h));}
+function dpGambar(){
+ var kartu=function(suku,i){var w=BACA_WARNA[Math.max(0,BACA_KONSONAN.indexOf(suku[0]))%BACA_WARNA.length];
+  return '<button type="button" id="dp-kartu-'+i+'" onclick="dpPilih('+i+')" style="flex:1;max-width:300px;border:3px solid '+w[2]+';background:'+w[0]+';color:'+w[1]+';border-radius:32px;padding:clamp(22px,4.5vh,44px) 8px;font-size:clamp(64px,10vw,104px);font-weight:800;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 6px 0 '+w[2]+';transition:opacity .3s ease,filter .3s ease">'+(dp.besar?suku.toUpperCase():suku)+'</button>';};
+ var h='<div style="display:flex;align-items:flex-start">'+bacaPanah("balitaMenu()")
+  +'<div style="flex:1;text-align:center">'+bacaJudulWarna("Dengar & Pilih","clamp(32px,7.5vw,48px)")
+  +' <span style="font-size:clamp(28px,6.5vw,42px)">👂</span></div>'
+  +'<span style="background:#fff;border-radius:999px;padding:8px 16px;font-size:clamp(17px,3vw,22px);font-weight:800;color:#b26a12;box-shadow:0 3px 0 rgba(61,52,40,.10);flex:none">⭐ '+dp.bintang+'</span></div>'
+  +dpTabHtml()
+  +'<div style="width:min(980px,100%);flex:1;display:flex;flex-direction:column;justify-content:center;margin:14px auto 0;box-sizing:border-box">'
+  +'<div style="text-align:center;font-size:clamp(22px,4.5vw,32px);font-weight:800;color:#3d348b">Yang mana bunyinya?</div>'
+  +'<div style="text-align:center;margin-top:clamp(12px,2.5vh,22px)"><button type="button" onclick="dpDengarLagi()" style="border:0;background:#fff;border-radius:999px;padding:14px 30px;font-size:clamp(19px,3.6vw,25px);font-weight:800;color:#2f7fc4;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 4px 0 rgba(61,52,40,.12)">🔊 Dengar Lagi</button></div>'
+  +'<div style="display:flex;justify-content:center;gap:clamp(12px,2vw,18px);margin-top:clamp(20px,4vh,36px)">'
+  +dp.pilihan.map(kartu).join("")+'</div></div>';
+ balitaLayar(dpSkalaAngka(h));}
+function dpPilih(i){if(dp.sibuk)return;var suku=dp.pilihan[i];var elx=document.getElementById("dp-kartu-"+i);if(!elx||elx.disabled)return;
+ if(suku===dp.target){dp.sibuk=true;dp.bintang++;dp.benarBeruntun++;
+  elx.style.animation="none";void elx.offsetWidth;elx.style.animation="bacaMembalHasil .45s ease both";
+  elx.style.boxShadow="0 0 0 6px rgba(87,199,143,.45),0 6px 0 rgba(61,52,40,.15)";
+  dpMainkan(suku,function(){
+   if(dp.benarBeruntun>=3&&dp.level<3){dp.level++;dp.benarBeruntun=0;}
+   setTimeout(dpSoalBaru,450);});
+ }else{elx.disabled=true;elx.style.opacity=".32";elx.style.filter="grayscale(.85)";elx.style.cursor="default";
+  dp.sibuk=true;balitaUcap("Coba lagi yaa",function(){dp.sibuk=false;});}}
+
 /* ---------- 3. TES ---------- */
 function bacaTesBaru(pertama){var aktif=bacaKonsonanAktif(),baru="";
  do{baru=aktif[Math.floor(Math.random()*aktif.length)]+BACA_VOKAL[Math.floor(Math.random()*BACA_VOKAL.length)];}
@@ -2075,7 +2179,7 @@ function garisMasukAntar(){garis.mode="tes";garis.layar="antar";garisTesBaru();}
 function garisMasukMaju(){garis.mode="tes";garis.layar="maju";garisMajuBaru();}
 
 
-/* Balita V12.24: Tebalkan Yuk! (tambah games baru, games lain tidak diubah) */
+/* Balita V3.3: Tebalkan Yuk! (tambah games baru, games lain tidak diubah) */
 var tebal={lang:"id",kat:"vokal",besar:true,idx:0,token:0,selesai:false,cek:[],titik:0};
 var TEBAL_VOKAL=["a","i","u","e","o"];
 var TEBAL_KONS="bcdfghjklmnpqrstvwxyz".split("");
