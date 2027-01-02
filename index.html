@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<title>Zona Balita — Balita V3.3</title>
+<title>Zona Balita — Balita V3.5</title>
 <!-- Balita V1 (28 Desember 2026): aplikasi khusus Zona Balita, dipisah dari Wita's Learning Index-V4.41.
      Isi Zona Balita (Hewan/Benda/Huruf/Angka/Gabung Yuk/Warna, mode kunci + gembok orang tua,
      Atur Kosakata, rekaman bunyi dari Supabase) disalin utuh, tidak diubah.
@@ -15,7 +15,7 @@
      Balita V2: rekaman bunyi yang sudah diketahui/diputar pas online disimpan di tablet
      (file suara di Cache Storage, peta bunyi di localStorage), jadi pas offline tetap
      pakai rekaman, bukan balik ke suara otomatis.
-     Balita V3.3: Berhitung Benda jadi Main Yuk! (Gabung Yuk! + Hilang Yuk! pengurangan). Menu/fitur lain tidak diubah. V3.3 (drag mulus).
+     Balita V3.5: Berhitung Benda jadi Main Yuk! (Gabung Yuk! + Hilang Yuk! pengurangan). Menu/fitur lain tidak diubah. V3.5 (drag mulus).
      Balita V4: judul+toggle dipepetkan ke atas, lingkaran kuning diperkecil, area gambar naik, pilihan Tes anti-undefined. Drag tidak diubah. V4 dikunci.
      Balita V5: Tes Hilang Yuk! geser tanpa efek membal; setelah dipindah, tap sisa kolom 1 keluar angka hitungan. V5 dikunci.
      Balita V6: toggle Bantuan/Mandiri, Mandiri tanpa angka+suara bantuan hitung, tap mandiri jadi centang hijau. V6 dikunci.
@@ -99,7 +99,7 @@ body.kunci-balita #balita-gembok{display:flex}
 </head><body>
 <div class="wrap">
 <div id="balita-sambutan"><div class="sambutan-kartu">
-<div class="sambutan-versi">Balita V3.3</div>
+<div class="sambutan-versi">Balita V3.5</div>
 <div class="sambutan-beruang">🧸</div>
 <h1 class="sambutan-judul">Zona Balita</h1>
 <div class="sambutan-sub">Hewan · Benda · Huruf · Angka · Berhitung Benda · Warna</div>
@@ -121,7 +121,7 @@ function nadaSuara(freq, t0, dur, vol, bright){ try{ var c=ctxSuara(); if(!c) re
 function mainkanSuaraBenar(){ if(!suaraAktif) return; [1046,1318,1568,2093].forEach(function(f,i){ nadaSuara(f, i*0.09, 0.35, 0.18, 0.12); }); }
 function mainkanSuaraSalah(){ if(!suaraAktif) return; try{ var c=ctxSuara(); if(!c) return; var t=c.currentTime; var o=c.createOscillator(), o2=c.createOscillator(), g=c.createGain(), g2=c.createGain(); o.type='sine'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(140, t+0.55); o2.type='sine'; o2.frequency.setValueAtTime(600, t); o2.frequency.exponentialRampToValueAtTime(280, t+0.55); g2.gain.value=0.3; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t+0.03); g.gain.exponentialRampToValueAtTime(0.0001, t+0.55); o.connect(g); o2.connect(g2); g2.connect(g); g.connect(c.destination); o.start(t); o2.start(t); o.stop(t+0.6); o2.stop(t+0.6); }catch(e){} }
 function mainkanSuaraJawaban(benar){ if(benar) mainkanSuaraBenar(); else mainkanSuaraSalah(); }
-/* V3.34 ZONA BALITA + ATUR KOSAKATA - pisah bahasa Indonesia / English */
+/* V3.54 ZONA BALITA + ATUR KOSAKATA - pisah bahasa Indonesia / English */
 var balita={nama:"",lang:"id",kat:"hewan",mode:"materi",soal:null,hurufBesar:true,kunci:false,atur:false,jumlah:null,tesToken:0};
 var BALITA_DATA={
  hewan:{warna:"#a7dcb5",bg:"#dff3e4",ikon:"🐾",judul:{id:"Kenalan Hewan",en:"Meet the Animals"},items:[
@@ -763,7 +763,7 @@ function balitaJawab(i){if(balita.kunci)return;var token=balita.tesToken;
   setTimeout(function(){if(token===balita.tesToken)balitaUcapCampurE(teks.replace(balita.nama,balitaNamaUcap()));},400);}}
 
 
-/* V3.30 BELAJAR BACA - ganti huruf apa pun, hasil langsung dibaca - 1 Suara / 2 Suara, atur jumlah konsonan urutan abjad */
+/* V3.50 BELAJAR BACA - ganti huruf apa pun, hasil langsung dibaca - 1 Suara / 2 Suara, atur jumlah konsonan urutan abjad */
 var BACA_KONSONAN="bcdfghjklmnpqrstvwxyz".split("");
 var BACA_VOKAL=["a","i","u","e","o"];
 var BACA_WARNA=[["#fbdfe3","#b23a4b","#f2a0ae"],["#fdeec9","#b26a12","#f6c453"],["#d9f2e2","#1f7a4d","#63c7a5"],["#d9eefb","#2f6f9f","#8ec9f2"],["#e6def8","#5b3fa8","#b9a7e6"]]; /* V4.23 konsonan pastel huruf gelap seperti foto 1: [box,huruf,tepi] */
@@ -1369,7 +1369,7 @@ function bacaMulaiSeret(ev,btn){ev.preventDefault();balitaPanaskanSuara();
  document.addEventListener("pointermove",gerak);document.addEventListener("pointerup",lepas);document.addEventListener("pointercancel",lepas);}
 
 
-/* V3.37 BELAJAR BACA gaya prototipe: layar awal Materi/Tes, Materi awan bergerak,
+/* V3.57 BELAJAR BACA gaya prototipe: layar awal Materi/Tes, Materi awan bergerak,
    Tes Susun bunyinya! (target tidak tertulis) */
 baca.mode="materi";baca.pilih=null;baca.tesTarget="";baca.tesSlot=[null,null];baca.tesPesan="";baca.tesSibuk=false;baca.tesBintang=0;
 var BACA_WARNA_JUDUL=["#e0507e","#f2994a","#5db9e8","#6fcf97","#9a7fe0","#f28bb4","#2f9e8f"];
@@ -1637,10 +1637,11 @@ function dpMainkan(suku,selesai){
   if(file)mainkanFileBunyi(file,selesai);
   else bacaUcapPilihAsli(bacaEjaan(suku)+"!",1.12,selesai);
  }).catch(function(){bacaUcapPilihAsli(bacaEjaan(suku)+"!",1.12,selesai);});}
-function dpDengarLagi(){if(dp.sibuk)return;dp.sibuk=true;dpMainkan(dp.target,function(){dp.sibuk=false;});}
+function dpTanya(selesai){balitaUcap("Yang mana",function(){dpMainkan(dp.target,selesai);});}
+function dpDengarLagi(){if(dp.sibuk)return;dp.sibuk=true;dpTanya(function(){dp.sibuk=false;});}
 function dpMulai(){balitaPanaskanSuara();dp.mode="materi";dp.konsonan="b";dp.level=1;dp.benarBeruntun=0;dp.bintang=0;dp.prev="";dpMateriGambar();}
 function dpSoalBaru(){dpBuatSoal();dp.sibuk=true;dpGambar();
- setTimeout(function(){dpMainkan(dp.target,function(){dp.sibuk=false;});},350);}
+ setTimeout(function(){dpTanya(function(){dp.sibuk=false;});},350);}
 
 
 function dpSkalaAngka(h){var latar=bacaLatar(h,false,true);
@@ -1650,6 +1651,7 @@ function dpSkalaAngka(h){var latar=bacaLatar(h,false,true);
  +'body.kunci-balita .balita-layar:has(>.dp-latar){width:100%;flex:1;min-height:0}'
  +'body.kunci-balita .balita-layar>div.dp-latar{flex:1;display:flex;flex-direction:column;min-height:0;background:transparent!important;border-radius:0}'
  +'.dp-latar .baca-isi-dalam{width:min(1180px,100%);margin:0 auto;box-sizing:border-box}'
+ +'@keyframes garisBintang{0%{transform:translate(-50%,-50%) scale(0) rotate(-24deg);opacity:0}35%{transform:translate(-50%,-50%) scale(1.25) rotate(8deg);opacity:1}55%{transform:translate(-50%,-50%) scale(.92) rotate(-4deg)}75%{transform:translate(-50%,-50%) scale(1.08);opacity:1}100%{transform:translate(-50%,-58%) scale(1);opacity:0}}@keyframes garisJatuh{to{transform:translateY(108vh) rotate(540deg);opacity:.9}}@keyframes garisNaikBalon{to{transform:translateY(-115vh) rotate(16deg);opacity:0}}'
  +'</style>'+latar;}
 function dpTabHtml(){
  var tab=function(mode,label){var on=dp.mode===mode;
@@ -1691,7 +1693,7 @@ function dpGambar(){
   +'<span style="background:#fff;border-radius:999px;padding:8px 16px;font-size:clamp(17px,3vw,22px);font-weight:800;color:#b26a12;box-shadow:0 3px 0 rgba(61,52,40,.10);flex:none">⭐ '+dp.bintang+'</span></div>'
   +dpTabHtml()
   +'<div style="width:min(980px,100%);flex:1;display:flex;flex-direction:column;justify-content:center;margin:14px auto 0;box-sizing:border-box">'
-  +'<div style="text-align:center;font-size:clamp(22px,4.5vw,32px);font-weight:800;color:#3d348b">Yang mana bunyinya?</div>'
+  +'<div style="text-align:center;font-size:clamp(22px,4.5vw,32px);font-weight:800;color:#3d348b">Yang mana '+(dp.besar?dp.target.toUpperCase():dp.target)+'?</div>'
   +'<div style="text-align:center;margin-top:clamp(12px,2.5vh,22px)"><button type="button" onclick="dpDengarLagi()" style="border:0;background:#fff;border-radius:999px;padding:14px 30px;font-size:clamp(19px,3.6vw,25px);font-weight:800;color:#2f7fc4;cursor:pointer;font-family:'+BALITA_FONT+';box-shadow:0 4px 0 rgba(61,52,40,.12)">🔊 Dengar Lagi</button></div>'
   +'<div style="display:flex;justify-content:center;gap:clamp(12px,2vw,18px);margin-top:clamp(20px,4vh,36px)">'
   +dp.pilihan.map(kartu).join("")+'</div></div>';
@@ -1700,11 +1702,13 @@ function dpPilih(i){if(dp.sibuk)return;var suku=dp.pilihan[i];var elx=document.g
  if(suku===dp.target){dp.sibuk=true;dp.bintang++;dp.benarBeruntun++;
   elx.style.animation="none";void elx.offsetWidth;elx.style.animation="bacaMembalHasil .45s ease both";
   elx.style.boxShadow="0 0 0 6px rgba(87,199,143,.45),0 6px 0 rgba(61,52,40,.15)";
-  dpMainkan(suku,function(){
+  mainkanSuaraBenar();garisRayakan();
+  balitaUcap("Benar!",function(){dpMainkan(suku,function(){
    if(dp.benarBeruntun>=3&&dp.level<3){dp.level++;dp.benarBeruntun=0;}
-   setTimeout(dpSoalBaru,450);});
+   setTimeout(dpSoalBaru,450);});});
  }else{elx.disabled=true;elx.style.opacity=".32";elx.style.filter="grayscale(.85)";elx.style.cursor="default";
-  dp.sibuk=true;balitaUcap("Coba lagi yaa",function(){dp.sibuk=false;});}}
+  dp.sibuk=true;balitaUcap("Itu",function(){dpMainkan(suku,function(){
+   balitaUcap("Mana suara",function(){dpMainkan(dp.target,function(){dp.sibuk=false;});});});});}}
 
 /* ---------- 3. TES ---------- */
 function bacaTesBaru(pertama){var aktif=bacaKonsonanAktif(),baru="";
@@ -2179,7 +2183,7 @@ function garisMasukAntar(){garis.mode="tes";garis.layar="antar";garisTesBaru();}
 function garisMasukMaju(){garis.mode="tes";garis.layar="maju";garisMajuBaru();}
 
 
-/* Balita V3.3: Tebalkan Yuk! (tambah games baru, games lain tidak diubah) */
+/* Balita V3.5: Tebalkan Yuk! (tambah games baru, games lain tidak diubah) */
 var tebal={lang:"id",kat:"vokal",besar:true,idx:0,token:0,selesai:false,cek:[],titik:0};
 var TEBAL_VOKAL=["a","i","u","e","o"];
 var TEBAL_KONS="bcdfghjklmnpqrstvwxyz".split("");
