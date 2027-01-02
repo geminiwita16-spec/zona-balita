@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
-<title>Zona Balita — Balita V12.14</title>
+<title>Zona Balita — Balita V12.15</title>
 <!-- Balita V1 (28 Desember 2026): aplikasi khusus Zona Balita, dipisah dari Wita's Learning Index-V4.41.
      Isi Zona Balita (Hewan/Benda/Huruf/Angka/Gabung Yuk/Warna, mode kunci + gembok orang tua,
      Atur Kosakata, rekaman bunyi dari Supabase) disalin utuh, tidak diubah.
@@ -99,7 +99,7 @@ body.kunci-balita #balita-gembok{display:flex}
 </head><body>
 <div class="wrap">
 <div id="balita-sambutan"><div class="sambutan-kartu">
-<div class="sambutan-versi">Balita V12.14</div>
+<div class="sambutan-versi">Balita V12.15</div>
 <div class="sambutan-beruang">🧸</div>
 <h1 class="sambutan-judul">Zona Balita</h1>
 <div class="sambutan-sub">Hewan · Benda · Huruf · Angka · Berhitung Benda · Warna</div>
@@ -1773,7 +1773,7 @@ function bentukJawab(i,btn){if(bentuk.kunci)return;var b=BENTUK[bentuk.soal.bena
   else balitaUcap("Coba lagi yaa",null,"id");}}
 
 
-/* Balita V12.14: Garis Bilangan (tambah games baru, games lain tidak diubah) */
+/* Balita V12.15: Garis Bilangan (tambah games baru, games lain tidak diubah) */
 var garis={lang:"id",mode:"materi",layar:"materi",pos:0,arah:1,skor:0,majuSkor:0,target:5,kunci:false,token:0,majuToken:0,maju:null,majuMode:"bantu"};
 var GARIS_ID=["nol","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh"];
 var GARIS_EN=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
@@ -1965,6 +1965,9 @@ function garisMajuSegarkanAngka(){var m=garis.maju;if(!m)return;
   else if(terungkap){el.textContent=garis.majuMode==="mandiri"?"✓":i;el.style.borderStyle="solid";
    if(garis.majuMode==="mandiri"&&i!==garis.pos){el.style.background="#dff6e6";el.style.color="#2e9e5b";}}
   else{el.textContent="";el.style.background="rgba(255,255,255,.55)";el.style.borderStyle="dashed";el.style.borderColor="#fff";el.style.color="#4a3428";el.style.animation="none";el.style.transform="scale(1)";}}
+ var elAwal=document.getElementById("garisAngka"+m.awal);
+ if(elAwal){elAwal.textContent=m.awal;elAwal.style.background="#ff9ec4";elAwal.style.color="#fff";elAwal.style.borderStyle="solid";
+  if(m.awal!==garis.pos){elAwal.style.animation="none";elAwal.style.transform="scale(1.1)";}}
  var k=document.getElementById("garisKabin");
  if(k)k.textContent=garis.majuMode==="mandiri"?(m.sudah>0?"✓":m.awal):garis.pos;}
 function garisMajuSetMode(md){if(garis.majuMode===md)return;garis.majuMode=md;garis.majuToken++;try{speechSynthesis.cancel();}catch(e){}garisMajuBaru();}
